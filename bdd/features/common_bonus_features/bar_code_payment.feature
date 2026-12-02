@@ -61,8 +61,7 @@ Feature: Barcode payments for initiatives
     And the point of sale pos_1 of merchant 1 invoices the transaction X by Bar Code
     And the point of sale pos_1 of merchant 1 invoices the transaction X by Bar Code
 
-  @wip
-  Scenario: A merchant captures an already captured transaction
+  Scenario: A merchant captures an already captured barcode payment
     Given the citizen A creates the transaction X by Bar Code
     When the point of sale pos_1 of merchant 1 tries to authorize the transaction X by Bar Code of amount 20000 cents with default product GTIN
     And the point of sale pos_1 of merchant 1 captures the transaction X by Bar Code
