@@ -382,6 +382,19 @@ def step_check_initial_wallet(context, citizen_name, budget):
                            initiative_id=context.initiative_id)
 
 
+@then('the wallet balance of {citizen_name} is {expected_balance_cents:d} cents')
+def step_check_wallet_balance(context, citizen_name, expected_balance_cents):
+    retry_wallet(
+        expected=expected_balance_cents,
+        request=wallet,
+        token=get_io_token(context.citizens_fc[citizen_name]),
+        initiative_id=context.initiative_id,
+        field='amountCents',
+        tries=10,
+        delay=5,
+    )
+
+
 @then('the onboards of {citizens_names} are {status}')
 @given('the onboards of {citizens_names} are {status}')
 def step_check_onboarding_citizens_status(context, citizens_names, status):

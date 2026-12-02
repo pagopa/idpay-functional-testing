@@ -179,41 +179,6 @@ def step_point_of_sale_try_to_authorize_bar_code(context, point_of_sale_name, me
     context.associated_merchant[trx_name] = merchant_name
 
 
-@then('the wallet of {citizen_name} uses its initial budget after Bar Code authorization of transaction {trx_name}')
-def step_wallet_balance_after_bar_code_authorization(context, citizen_name, trx_name):
-    authorization = context.latest_merchant_authorization_bar_code.json()
-    transaction = context.transactions[trx_name]
-    assert authorization['trxCode'] == transaction['trxCode'], (
-        f'Last authorization does not match transaction {trx_name}'
-    )
-    assert authorization['status'] == 'AUTHORIZED', (
-        f"Expected transaction {trx_name} to be authorized, got {authorization['status']}"
-    )
-
-    reward_cents = authorization['rewardCents']
-    assert reward_cents > 0, 'Expected a positive contribution for the authorized transaction'
-    wallet_data = retry_wallet(
-        expected=reward_cents,
-        request=wallet,
-        token=get_io_token(context.citizens_fc[citizen_name]),
-        initiative_id=context.initiative_id,
-        field='accruedCents',
-        tries=10,
-        delay=5,
-    ).json()
-
-    initial_amount_cents = wallet_data['initialAmountCents']
-    voucher_amount_cents = transaction['voucherAmountCents']
-    assert initial_amount_cents > voucher_amount_cents, (
-        f'The test requires a voucher amount ({voucher_amount_cents}) below the initial Wallet budget '
-        f'({initial_amount_cents})'
-    )
-    expected_balance_cents = initial_amount_cents - reward_cents
-    assert wallet_data['amountCents'] == expected_balance_cents, (
-        f"Expected Wallet balance {expected_balance_cents}, got {wallet_data['amountCents']}"
-    )
-
-
 @when('the point of sale {point_of_sale_name} of merchant {merchant_name} captures the transaction {trx_name} by Bar Code')
 def step_point_of_sale_capture_bar_code(context, point_of_sale_name, merchant_name, trx_name):
     trx_code = context.transactions[trx_name]['trxCode']
