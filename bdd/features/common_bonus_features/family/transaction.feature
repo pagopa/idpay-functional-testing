@@ -22,3 +22,9 @@ Feature: The family beneficiary can pay after other members are excluded
     Given the citizen A creates the transaction X by Bar Code
     When the point of sale pos_1 of merchant 1 tries to authorize the transaction X by Bar Code of amount 20000 cents with default product GTIN
     Then with Bar Code the transaction X is authorized
+
+  @wallet_balance
+  Scenario: Barcode authorization deducts the contribution from the family's initial wallet budget
+    Given the citizen A creates the extended Bar Code transaction X for 5000 cents
+    When the point of sale pos_1 of merchant 1 authorizes the transaction X by Bar Code of amount 20000 cents with default product GTIN
+    Then the wallet of A uses its initial budget after Bar Code authorization of transaction X

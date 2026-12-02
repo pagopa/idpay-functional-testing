@@ -15,6 +15,7 @@ from api.idpay import put_invoice_bar_code_as_merchant
 from api.idpay import wallet
 from api.keycloak import get_client_credentials_token
 from api.payment import patch_transaction_end_date
+from api.payment import post_create_extended_payment_bar_code
 from api.payment import post_update_expired_transactions_status
 from conf.configuration import secrets
 from conf.configuration import settings
@@ -51,15 +52,35 @@ def step_citizen_create_bar_code(context, citizen_name, trx_name):
     token_io = get_io_token(context.citizens_fc[citizen_name])
     response = post_create_payment_bar_code(token=token_io,
                                             initiative_id=context.initiative_id)
+    record_created_bar_code(context, citizen_name, trx_name, response)
 
-    assert response.status_code == 201
-    assert response.json()['status'] == 'CREATED'
 
-    context.transactions[trx_name] = response.json()
-    context.associated_citizen[trx_name] = context.citizens_fc[citizen_name]
-    context.transactions[trx_name]['userId'] = tokenize_fc(
-        fiscal_code=context.associated_citizen[trx_name]
+@given('the citizen {citizen_name} creates the extended Bar Code transaction {trx_name} for {voucher_amount_cents:d} cents')
+def step_citizen_create_extended_bar_code(context, citizen_name, trx_name, voucher_amount_cents):
+    step_check_citizen_is_enabled_to_app_io_payment_method(context=context, citizen_name=citizen_name)
+    user_id = tokenize_fc(fiscal_code=context.citizens_fc[citizen_name])
+    response = post_create_extended_payment_bar_code(
+        initiative_id=context.initiative_id,
+        user_id=user_id,
+        voucher_amount_cents=voucher_amount_cents,
     )
+    transaction = record_created_bar_code(context, citizen_name, trx_name, response, user_id=user_id)
+    assert transaction['voucherAmountCents'] == voucher_amount_cents, (
+        f"Expected voucher amount {voucher_amount_cents}, got {transaction['voucherAmountCents']}"
+    )
+
+
+def record_created_bar_code(context, citizen_name, trx_name, response, user_id=None):
+    assert response.status_code == 201, (
+        f'Barcode creation failed: {response.status_code} {response.text}'
+    )
+    transaction = response.json()
+    assert transaction['status'] == 'CREATED'
+    citizen_fc = context.citizens_fc[citizen_name]
+    transaction['userId'] = user_id if user_id is not None else tokenize_fc(fiscal_code=citizen_fc)
+    context.transactions[trx_name] = transaction
+    context.associated_citizen[trx_name] = citizen_fc
+    return transaction
 
 
 @given('the end date of transaction {trx_name} by Bar Code is set to the past')
@@ -156,6 +177,41 @@ def step_point_of_sale_try_to_authorize_bar_code(context, point_of_sale_name, me
                                                                                      access_token=access_token,
                                                                                      additional_properties={'productGtin': product_gtin})
     context.associated_merchant[trx_name] = merchant_name
+
+
+@then('the wallet of {citizen_name} uses its initial budget after Bar Code authorization of transaction {trx_name}')
+def step_wallet_balance_after_bar_code_authorization(context, citizen_name, trx_name):
+    authorization = context.latest_merchant_authorization_bar_code.json()
+    transaction = context.transactions[trx_name]
+    assert authorization['trxCode'] == transaction['trxCode'], (
+        f'Last authorization does not match transaction {trx_name}'
+    )
+    assert authorization['status'] == 'AUTHORIZED', (
+        f"Expected transaction {trx_name} to be authorized, got {authorization['status']}"
+    )
+
+    reward_cents = authorization['rewardCents']
+    assert reward_cents > 0, 'Expected a positive contribution for the authorized transaction'
+    wallet_data = retry_wallet(
+        expected=reward_cents,
+        request=wallet,
+        token=get_io_token(context.citizens_fc[citizen_name]),
+        initiative_id=context.initiative_id,
+        field='accruedCents',
+        tries=10,
+        delay=5,
+    ).json()
+
+    initial_amount_cents = wallet_data['initialAmountCents']
+    voucher_amount_cents = transaction['voucherAmountCents']
+    assert initial_amount_cents > voucher_amount_cents, (
+        f'The test requires a voucher amount ({voucher_amount_cents}) below the initial Wallet budget '
+        f'({initial_amount_cents})'
+    )
+    expected_balance_cents = initial_amount_cents - reward_cents
+    assert wallet_data['amountCents'] == expected_balance_cents, (
+        f"Expected Wallet balance {expected_balance_cents}, got {wallet_data['amountCents']}"
+    )
 
 
 @when('the point of sale {point_of_sale_name} of merchant {merchant_name} captures the transaction {trx_name} by Bar Code')
