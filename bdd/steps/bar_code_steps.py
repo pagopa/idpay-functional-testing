@@ -350,16 +350,21 @@ def step_check_detail_transaction_bar_code(context, trx_name, expected_status):
         return
 
 
-@then('the capture has failed')
-def step_check_bar_code_capture_failed(context):
+@then('the capture has failed for {reason}')
+def step_check_bar_code_capture_failed(context, reason):
     response = context.latest_merchant_capture_bar_code
-    assert response.status_code == 400, (
-        f'Expected POS barcode capture to be rejected with HTTP 400, '
-        f'got {response.status_code} {response.text}'
-    )
-    assert response.json()['code'] == 'PAYMENT_NOT_ALLOWED_FOR_TRX_STATUS', (
-        f'Unexpected POS barcode capture error: {response.text}'
-    )
+
+    if reason == 'TRANSACTION ALREADY CAPTURED':
+        assert response.status_code == 400, (
+            f'Expected POS barcode capture to be rejected with HTTP 400, '
+            f'got {response.status_code} {response.text}'
+        )
+        assert response.json().get('code') == 'PAYMENT_NOT_ALLOWED_FOR_TRX_STATUS', (
+            f'Expected capture error code PAYMENT_NOT_ALLOWED_FOR_TRX_STATUS, '
+            f'got {response.text}'
+        )
+    else:
+        raise AssertionError(f'Unsupported capture failure reason: {reason}')
 
 
 @then('the point of sale cancellation of transaction {trx_name} succeeds')

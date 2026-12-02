@@ -66,7 +66,7 @@ Feature: Barcode payments for initiatives
     When the point of sale pos_1 of merchant 1 tries to authorize the transaction X by Bar Code of amount 20000 cents with default product GTIN
     And the point of sale pos_1 of merchant 1 captures the transaction X by Bar Code
     And the point of sale pos_1 of merchant 1 tries to capture the transaction X by Bar Code
-    Then the capture has failed
+    Then the capture has failed for TRANSACTION ALREADY CAPTURED
 
   Scenario: A merchant reverses an invoiced barcode payment
     Given the citizen A creates the transaction X by Bar Code
