@@ -73,6 +73,10 @@
          <lastmod>2026-12-03</lastmod>
     </url>
     <url>
+         <loc>https://pagopa.github.io/idpay-functional-testing/components/common_bonus_features/dynamic_bar_code_voucher/</loc>
+         <lastmod>2026-12-03</lastmod>
+    </url>
+    <url>
          <loc>https://pagopa.github.io/idpay-functional-testing/components/common_bonus_features/email_service/</loc>
          <lastmod>2026-12-03</lastmod>
     </url>
@@ -134,6 +138,10 @@
     </url>
     <url>
          <loc>https://pagopa.github.io/idpay-functional-testing/components/common_bonus_features/unsubscribe/</loc>
+         <lastmod>2026-12-03</lastmod>
+    </url>
+    <url>
+         <loc>https://pagopa.github.io/idpay-functional-testing/components/common_bonus_features/wallet_balance/</loc>
          <lastmod>2026-12-03</lastmod>
     </url>
 </urlset>

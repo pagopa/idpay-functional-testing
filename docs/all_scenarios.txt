@@ -16,6 +16,9 @@ Access RDB with a generated application token
 An Invitalia operator cannot approve a product
 An approved reward batch keeps its suspended amount after removing suspended transactions
 An approved reward batch keeps its suspended amount after removing suspended transactions
+An authorized barcode payment leaves the expected family wallet balance
+An authorized barcode payment leaves the expected wallet balance
+An enabled initiative issues a voucher for the requested amount
 An onboarded citizen creates a barcode payment accepted by a merchant
 Batch counters reflect a transaction rejected by an L2 operator
 Batch counters remain accurate after an invoice update
