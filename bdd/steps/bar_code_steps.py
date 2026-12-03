@@ -1,4 +1,5 @@
 import datetime
+from decimal import Decimal
 from zoneinfo import ZoneInfo
 
 from behave import given
@@ -47,12 +48,30 @@ def step_check_citizen_is_enabled_to_app_io_payment_method(context, citizen_name
 
 @given('the citizen {citizen_name} creates the transaction {trx_name} by Bar Code')
 @when('the citizen {citizen_name} creates the transaction {trx_name} by Bar Code')
-def step_citizen_create_bar_code(context, citizen_name, trx_name):
+@when('the citizen {citizen_name} creates a Bar Code voucher {trx_name} for {amount_euros} euros')
+def step_citizen_create_bar_code(context, citizen_name, trx_name, amount_euros=None):
+    voucher_amount_cents = None
+    if amount_euros is not None:
+        amount_cents = Decimal(amount_euros.replace(',', '.')) * 100
+        assert amount_cents == amount_cents.to_integral_value(), f'Invalid euro amount: {amount_euros}'
+        voucher_amount_cents = int(amount_cents)
+
     step_check_citizen_is_enabled_to_app_io_payment_method(context=context, citizen_name=citizen_name)
     token_io = get_io_token(context.citizens_fc[citizen_name])
-    response = post_create_payment_bar_code(token=token_io,
-                                            initiative_id=context.initiative_id)
+    response = post_create_payment_bar_code(
+        token=token_io,
+        initiative_id=context.initiative_id,
+        voucher_amount_cents=voucher_amount_cents,
+    )
     record_created_bar_code(context, citizen_name, trx_name, response)
+
+
+@then('the Bar Code voucher {trx_name} has amount {voucher_cents:d} cents, wallet balance {balance_cents:d} cents and duration {expiration_seconds:d} seconds')
+def step_check_created_bar_code_voucher(context, trx_name, voucher_cents, balance_cents, expiration_seconds):
+    transaction = context.transactions[trx_name]
+    assert transaction['voucherAmountCents'] == voucher_cents, transaction
+    assert transaction['residualBudgetCents'] == balance_cents, transaction
+    assert transaction['trxExpirationSeconds'] == expiration_seconds, transaction
 
 
 @given('the citizen {citizen_name} creates the extended Bar Code transaction {trx_name} for {voucher_amount_cents:d} cents')
