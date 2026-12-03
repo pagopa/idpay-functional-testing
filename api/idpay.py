@@ -328,17 +328,19 @@ def delete_initiative(initiative_id: str, domain: str = None):
         timeout=settings.default_timeout)
 
 
-def post_create_payment_bar_code(token, initiative_id: str, voucher_amount_cents: int | None = None):
+def post_create_payment_bar_code(
+    token, initiative_id: str, voucher_amount_cents: int | None = None, api_version: str | None = None
+):
     payload = {'initiativeId': initiative_id}
     if voucher_amount_cents is not None:
         payload['voucherAmountCents'] = voucher_amount_cents
+    headers = {'Authorization': f'Bearer {token}', 'accept': 'application/json'}
+    if api_version is not None:
+        headers['X-API-Version'] = api_version
 
     return requests.post(
         f'{secrets.base_path.IO}{settings.IDPAY.domain}{settings.IDPAY.endpoints.payment.path}{settings.IDPAY.endpoints.payment.bar_code.path}',
-        headers={
-            'Authorization': f'Bearer {token}',
-            'accept': 'application/json'
-        },
+        headers=headers,
         json=payload
     )
 

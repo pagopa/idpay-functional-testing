@@ -62,6 +62,7 @@ def step_citizen_create_bar_code(context, citizen_name, trx_name, amount_euros=N
         token=token_io,
         initiative_id=context.initiative_id,
         voucher_amount_cents=voucher_amount_cents,
+        api_version='v2' if amount_euros is not None else None,
     )
     record_created_bar_code(context, citizen_name, trx_name, response)
 
