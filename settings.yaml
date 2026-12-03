@@ -216,6 +216,38 @@ initiatives:
       refund:
         timeParameter:
           timeType: 'DAILY'
+  voucher_dinamico:
+    id: 'voucher_dinamico'
+    cashback_percentage: 30
+    budget_per_citizen: 40
+    fruition_start: '2023-03-13T00:00:00.000+01:00'
+    fruition_end: '2099-03-13T22:59:59.000Z'
+    creation_payloads:
+      general:
+        beneficiaryType: 'PF'
+        beneficiaryKnown: false
+        rankingEnabled: false
+        budget: 4000
+        beneficiaryBudgetFixed: 40
+        dynamicVoucherEnabled: true
+        authorizationExpirationMinutes: 12
+        startDate: 'today'
+        endDate: 'future'
+        descriptionMap:
+          it: 'Test - Generazione voucher dinamico'
+      beneficiary:
+        automatedCriteria: [ ]
+        selfDeclarationCriteria: [ ]
+      reward:
+        initiativeRewardType: 'DISCOUNT'
+        rewardRule:
+          _type: 'rewardValue'
+          rewardValue: 30
+          rewardValueType: 'PERCENTAGE'
+        trxRule: { }
+      refund:
+        timeParameter:
+          timeType: 'DAILY'
   not_started:
     id: 'NOT_STARTED'
     cashback_percentage: 30.22
