@@ -199,8 +199,8 @@ def step_point_of_sale_try_to_authorize_bar_code(context, point_of_sale_name, me
     context.associated_merchant[trx_name] = merchant_name
 
 
-@when('the point of sale {point_of_sale_name} of merchant {merchant_name} captures the transaction {trx_name} by Bar Code')
-def step_point_of_sale_capture_bar_code(context, point_of_sale_name, merchant_name, trx_name):
+@when('the point of sale {point_of_sale_name} of merchant {merchant_name} tries to capture the transaction {trx_name} by Bar Code')
+def step_point_of_sale_try_to_capture_bar_code(context, point_of_sale_name, merchant_name, trx_name):
     trx_code = context.transactions[trx_name]['trxCode']
     access_token = get_point_of_sale_access_token(
         merchant_name=merchant_name,
@@ -211,6 +211,16 @@ def step_point_of_sale_capture_bar_code(context, point_of_sale_name, merchant_na
         trx_code=trx_code,
         initiative_id=context.initiative_id,
         access_token=access_token
+    )
+
+
+@when('the point of sale {point_of_sale_name} of merchant {merchant_name} captures the transaction {trx_name} by Bar Code')
+def step_point_of_sale_capture_bar_code(context, point_of_sale_name, merchant_name, trx_name):
+    step_point_of_sale_try_to_capture_bar_code(
+        context=context,
+        point_of_sale_name=point_of_sale_name,
+        merchant_name=merchant_name,
+        trx_name=trx_name
     )
 
     assert context.latest_merchant_capture_bar_code.status_code == 200, (
@@ -379,6 +389,23 @@ def step_check_detail_transaction_bar_code(context, trx_name, expected_status):
             f'got {res.status_code} {res.text}'
         )
         return
+
+
+@then('the capture has failed for {reason}')
+def step_check_bar_code_capture_failed(context, reason):
+    response = context.latest_merchant_capture_bar_code
+
+    if reason == 'TRANSACTION ALREADY CAPTURED':
+        assert response.status_code == 400, (
+            f'Expected POS barcode capture to be rejected with HTTP 400, '
+            f'got {response.status_code} {response.text}'
+        )
+        assert response.json().get('code') == 'PAYMENT_NOT_ALLOWED_FOR_TRX_STATUS', (
+            f'Expected capture error code PAYMENT_NOT_ALLOWED_FOR_TRX_STATUS, '
+            f'got {response.text}'
+        )
+    else:
+        raise AssertionError(f'Unsupported capture failure reason: {reason}')
 
 
 @then('the point of sale cancellation of transaction {trx_name} succeeds')
