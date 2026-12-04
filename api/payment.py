@@ -6,6 +6,17 @@ from conf.configuration import secrets
 from conf.configuration import settings
 
 
+def post_create_extended_payment_bar_code(initiative_id: str, user_id: str, voucher_amount_cents: int):
+    payment = settings.IDPAY.endpoints.payment
+    return requests.post(
+        f'{secrets.base_path.IDPAY.internal.rstrip("/")}{payment.internal_path}'
+        f'{payment.path}{payment.bar_code.path}/extended',
+        headers={'x-user-id': user_id},
+        json={'initiativeId': initiative_id, 'voucherAmountCents': voucher_amount_cents},
+        timeout=settings.default_timeout,
+    )
+
+
 def patch_transaction_end_date(
         transaction_id: str,
         initiative_id: str,
