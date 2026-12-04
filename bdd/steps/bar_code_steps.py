@@ -239,8 +239,8 @@ def step_point_of_sale_try_to_authorize_bar_code_without_additional_properties(c
 
 
 
-@when('the point of sale {point_of_sale_name} of merchant {merchant_name} captures the transaction {trx_name} by Bar Code')
-def step_point_of_sale_capture_bar_code(context, point_of_sale_name, merchant_name, trx_name):
+@when('the point of sale {point_of_sale_name} of merchant {merchant_name} tries to capture the transaction {trx_name} by Bar Code')
+def step_point_of_sale_try_to_capture_bar_code(context, point_of_sale_name, merchant_name, trx_name):
     trx_code = context.transactions[trx_name]['trxCode']
     access_token = get_point_of_sale_access_token(
         merchant_name=merchant_name,
