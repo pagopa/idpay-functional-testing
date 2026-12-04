@@ -199,6 +199,46 @@ def step_point_of_sale_try_to_authorize_bar_code(context, point_of_sale_name, me
     context.associated_merchant[trx_name] = merchant_name
 
 
+@when("the point of sale {point_of_sale_name} of merchant {merchant_name} authorizes the transaction {trx_name} by Bar Code of amount {amount_cents} cents")
+@when("the point of sale {point_of_sale_name} of merchant {merchant_name} authorizes the transaction {trx_name} by Bar Code of amount {amount_cents} cents without additional properties")
+@when("the point of sale {point_of_sale_name} of merchant {merchant_name} authorizes the transaction {trx_name} by Bar Code of amount {amount_cents} cents without product GTIN")
+def step_point_of_sale_authorize_bar_code_without_additional_properties(context, point_of_sale_name, merchant_name,
+                                                                       trx_name, amount_cents):
+    step_point_of_sale_try_to_authorize_bar_code_without_additional_properties(
+        context=context,
+        point_of_sale_name=point_of_sale_name,
+        merchant_name=merchant_name,
+        trx_name=trx_name,
+        amount_cents=amount_cents
+    )
+    assert context.latest_merchant_authorization_bar_code.status_code == 200, (
+        f'POS barcode authorization failed: '
+        f'{context.latest_merchant_authorization_bar_code.status_code} '
+        f'{context.latest_merchant_authorization_bar_code.text}'
+    )
+
+
+@when("the point of sale {point_of_sale_name} of merchant {merchant_name} tries to authorize the transaction {trx_name} by Bar Code of amount {amount_cents} cents")
+@when("the point of sale {point_of_sale_name} of merchant {merchant_name} tries to authorize the transaction {trx_name} by Bar Code of amount {amount_cents} cents without additional properties")
+@when("the point of sale {point_of_sale_name} of merchant {merchant_name} tries to authorize the transaction {trx_name} by Bar Code of amount {amount_cents} cents without product GTIN")
+def step_point_of_sale_try_to_authorize_bar_code_without_additional_properties(context, point_of_sale_name,
+                                                                               merchant_name, trx_name, amount_cents):
+    trx_code = context.transactions[trx_name]['trxCode']
+    access_token = get_point_of_sale_access_token(
+        merchant_name=merchant_name,
+        point_of_sale_name=point_of_sale_name
+    )
+
+    context.latest_merchant_authorization_bar_code = put_authorize_bar_code_merchant(
+        trx_code=trx_code,
+        initiative_id=context.initiative_id,
+        amount_cents=amount_cents,
+        access_token=access_token
+    )
+    context.associated_merchant[trx_name] = merchant_name
+
+
+
 @when('the point of sale {point_of_sale_name} of merchant {merchant_name} tries to capture the transaction {trx_name} by Bar Code')
 def step_point_of_sale_try_to_capture_bar_code(context, point_of_sale_name, merchant_name, trx_name):
     trx_code = context.transactions[trx_name]['trxCode']
