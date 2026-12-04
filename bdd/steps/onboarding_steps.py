@@ -49,9 +49,11 @@ def step_wait_for_onboarding_status(context, citizen_name, status, timeout_secon
     if status == 'UNSUBSCRIBED':
         expected = 'ONBOARDING_USER_NOT_ONBOARDED'
         field = 'code'
-    else:
-        expected = 'ONBOARDING_' + status
+    if status == 'OK':
+        expected = 'ONBOARDING_OK'
         field = 'status'
+    else:
+        raise ValueError(f'Unsupported status: {status}')
 
     retry_io_onboarding(
         expected=expected,
