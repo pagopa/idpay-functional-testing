@@ -49,7 +49,7 @@ def step_wait_for_onboarding_status(context, citizen_name, status, timeout_secon
     if status == 'UNSUBSCRIBED':
         expected = 'ONBOARDING_USER_NOT_ONBOARDED'
         field = 'code'
-    if status == 'OK':
+    elif status == 'OK':
         expected = 'ONBOARDING_OK'
         field = 'status'
     else:
