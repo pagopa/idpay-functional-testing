@@ -62,6 +62,7 @@ def step_citizen_create_bar_code(context, citizen_name, trx_name, amount_euros=N
         token=token_io,
         initiative_id=context.initiative_id,
         voucher_amount_cents=voucher_amount_cents,
+        api_version='v2' if amount_euros is not None else None,
     )
     record_created_bar_code(context, citizen_name, trx_name, response)
 
@@ -252,6 +253,16 @@ def step_point_of_sale_capture_bar_code(context, point_of_sale_name, merchant_na
         access_token=access_token
     )
 
+
+@when('the point of sale {point_of_sale_name} of merchant {merchant_name} captures the transaction {trx_name} by Bar Code')
+def step_point_of_sale_capture_bar_code(context, point_of_sale_name, merchant_name, trx_name):
+    step_point_of_sale_try_to_capture_bar_code(
+        context=context,
+        point_of_sale_name=point_of_sale_name,
+        merchant_name=merchant_name,
+        trx_name=trx_name
+    )
+
     assert context.latest_merchant_capture_bar_code.status_code == 200, (
         f'POS barcode capture failed: '
         f'{context.latest_merchant_capture_bar_code.status_code} '
@@ -418,6 +429,23 @@ def step_check_detail_transaction_bar_code(context, trx_name, expected_status):
             f'got {res.status_code} {res.text}'
         )
         return
+
+
+@then('the capture has failed for {reason}')
+def step_check_bar_code_capture_failed(context, reason):
+    response = context.latest_merchant_capture_bar_code
+
+    if reason == 'TRANSACTION ALREADY CAPTURED':
+        assert response.status_code == 400, (
+            f'Expected POS barcode capture to be rejected with HTTP 400, '
+            f'got {response.status_code} {response.text}'
+        )
+        assert response.json().get('code') == 'PAYMENT_NOT_ALLOWED_FOR_TRX_STATUS', (
+            f'Expected capture error code PAYMENT_NOT_ALLOWED_FOR_TRX_STATUS, '
+            f'got {response.text}'
+        )
+    else:
+        raise AssertionError(f'Unsupported capture failure reason: {reason}')
 
 
 @then('the point of sale cancellation of transaction {trx_name} succeeds')
