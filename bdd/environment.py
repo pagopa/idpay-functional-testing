@@ -28,6 +28,10 @@ def before_all(context):
 def before_feature(context, feature):
     """Create the feature's initiative if it has not been yet created for this run
     """
+    if 'merchant_blacklist' in feature.tags:
+        if not context.config.userdata.getbool('run_merchant_blacklist'):
+            feature.skip('Requires dedicated Merchant blacklist fixtures; enable with -D run_merchant_blacklist=true')
+        return
     context.reward_batches_to_cleanup = set()
     context.feature_initiative_names = set()
 
@@ -77,6 +81,8 @@ def after_all(context):
 def after_feature(context, feature):
     """Preserve run-created initiatives when the feature fails.
     """
+    if 'merchant_blacklist' in feature.tags:
+        return
     if settings.KEEP_INITIATIVES_AFTER_FAILED_TEST:
         if any(scenario.status == 'failed' for scenario in feature.scenarios):
             for curr_initiative_name in context.feature_initiative_names:
