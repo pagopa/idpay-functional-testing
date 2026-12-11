@@ -49,9 +49,8 @@ def step_check_citizen_is_enabled_to_app_io_payment_method(context, citizen_name
 
 @given('the citizen {citizen_name} creates the transaction {trx_name} by Bar Code')
 @when('the citizen {citizen_name} creates the transaction {trx_name} by Bar Code')
-@when('the citizen {citizen_name} creates the transaction {trx_name} by Bar Code with API version {api_version}')
 @when('the citizen {citizen_name} creates a Bar Code voucher {trx_name} for {amount_euros} euros')
-def step_citizen_create_bar_code(context, citizen_name, trx_name, amount_euros=None, api_version=None):
+def step_citizen_create_bar_code(context, citizen_name, trx_name, amount_euros=None):
     voucher_amount_cents = None
     if amount_euros is not None:
         amount_cents = Decimal(amount_euros.replace(',', '.')) * 100
@@ -64,7 +63,7 @@ def step_citizen_create_bar_code(context, citizen_name, trx_name, amount_euros=N
         token=token_io,
         initiative_id=context.initiative_id,
         voucher_amount_cents=voucher_amount_cents,
-        api_version='v2' if amount_euros is not None else api_version,
+        api_version='v2' if amount_euros is not None else None,
     )
     record_created_bar_code(context, citizen_name, trx_name, response)
 
