@@ -11,7 +11,7 @@ Feature: Dynamic Bar Code voucher payment without product GTIN
     And the citizen A tries to onboard the initiative bonus_valore
     And the onboard of A becomes OK within 300 seconds
     When the citizen A creates a Bar Code voucher X for <amount_euros> euros
-    Then the Bar Code voucher X has amount <amount_cents> cents, wallet balance <balance_cents> cents and duration 720 seconds
+    Then the Bar Code voucher X has amount <amount_cents> cents, wallet balance <balance_cents> cents and duration 300 seconds
     And the wallet balance of A is <balance_cents> cents
 
     @bonus_valore
@@ -26,7 +26,7 @@ Feature: Dynamic Bar Code voucher payment without product GTIN
     And the onboard of A becomes OK within 300 seconds
     And the merchant 1 is qualified
     When the citizen A creates a Bar Code voucher X for <voucher_euros> euros
-    Then the Bar Code voucher X has amount <voucher_cents> cents, wallet balance <initial_balance_cents> cents and duration 720 seconds
+    Then the Bar Code voucher X has amount <voucher_cents> cents, wallet balance <initial_balance_cents> cents and duration 300 seconds
     When the point of sale pos_1 of merchant 1 authorizes the transaction X by Bar Code of amount <trx_amount_cents> cents without additional properties
     Then with Bar Code the transaction X is authorized
     And the wallet balance of A is <expected_balance_cents> cents
@@ -49,12 +49,12 @@ Feature: Dynamic Bar Code voucher payment without product GTIN
     And the onboard of A becomes OK within 300 seconds
     And the merchant 1 is qualified
     When the citizen A creates a Bar Code voucher X for 500 euros
-    Then the Bar Code voucher X has amount 50000 cents, wallet balance 70000 cents and duration 720 seconds
+    Then the Bar Code voucher X has amount 50000 cents, wallet balance 70000 cents and duration 300 seconds
     When the point of sale pos_1 of merchant 1 authorizes the transaction X by Bar Code of amount 50000 cents without additional properties
     Then with Bar Code the transaction X is authorized
     And the wallet balance of A is 20000 cents
     When the citizen A creates a Bar Code voucher Y for 200 euros
-    Then the Bar Code voucher Y has amount 20000 cents, wallet balance 20000 cents and duration 720 seconds
+    Then the Bar Code voucher Y has amount 20000 cents, wallet balance 20000 cents and duration 300 seconds
     When the point of sale pos_1 of merchant 1 authorizes the transaction Y by Bar Code of amount 25000 cents without additional properties
     Then with Bar Code the transaction Y is authorized
     And the wallet balance of A is 0 cents
@@ -65,12 +65,12 @@ Feature: Dynamic Bar Code voucher payment without product GTIN
     And the onboard of A becomes OK within 300 seconds
     And the merchant 1 is qualified
     When the citizen A creates a Bar Code voucher X for 40 euros
-    Then the Bar Code voucher X has amount 4000 cents, wallet balance 70000 cents and duration 720 seconds
+    Then the Bar Code voucher X has amount 4000 cents, wallet balance 70000 cents and duration 300 seconds
     When the point of sale pos_1 of merchant 1 authorizes the transaction X by Bar Code of amount 4000 cents without additional properties
     Then with Bar Code the transaction X is authorized
     And the wallet balance of A is 66000 cents
     When the citizen A creates a Bar Code voucher Y for 25 euros
-    Then the Bar Code voucher Y has amount 2500 cents, wallet balance 66000 cents and duration 720 seconds
+    Then the Bar Code voucher Y has amount 2500 cents, wallet balance 66000 cents and duration 300 seconds
     When the point of sale pos_1 of merchant 1 authorizes the transaction Y by Bar Code of amount 2500 cents without additional properties
     Then with Bar Code the transaction Y is authorized
     And the wallet balance of A is 63500 cents
@@ -81,9 +81,9 @@ Feature: Dynamic Bar Code voucher payment without product GTIN
     And the onboard of A becomes OK within 300 seconds
     And the merchant 1 is qualified
     When the citizen A creates a Bar Code voucher X for 600 euros
-    Then the Bar Code voucher X has amount 60000 cents, wallet balance 70000 cents and duration 720 seconds
+    Then the Bar Code voucher X has amount 60000 cents, wallet balance 70000 cents and duration 300 seconds
     When the citizen A creates a Bar Code voucher Y for 110 euros
-    Then the Bar Code voucher Y has amount 11000 cents, wallet balance 70000 cents and duration 720 seconds
+    Then the Bar Code voucher Y has amount 11000 cents, wallet balance 70000 cents and duration 300 seconds
     When the point of sale pos_1 of merchant 1 authorizes the transaction X by Bar Code of amount 60000 cents without additional properties
     Then with Bar Code the transaction X is authorized
     And the wallet balance of A is 10000 cents
@@ -97,7 +97,7 @@ Feature: Dynamic Bar Code voucher payment without product GTIN
     And the onboard of A becomes OK within 300 seconds
     And the merchant 1 is qualified
     When the citizen A creates a Bar Code voucher X for 50 euros
-    Then the Bar Code voucher X has amount 5000 cents, wallet balance 70000 cents and duration 720 seconds
+    Then the Bar Code voucher X has amount 5000 cents, wallet balance 70000 cents and duration 300 seconds
     Given the end date of transaction X by Bar Code is set to the past
     And expired transaction statuses are updated for the initiative
     When the point of sale pos_1 of merchant 1 tries to authorize the transaction X by Bar Code of amount 5000 cents without additional properties
@@ -120,7 +120,7 @@ Feature: Dynamic Bar Code voucher payment without product GTIN
     And the onboard of A becomes OK within 300 seconds
     And the merchant 1 is qualified
     When the citizen A creates a Bar Code voucher X for 50 euros
-    Then the Bar Code voucher X has amount 5000 cents, wallet balance 70000 cents and duration 720 seconds
+    Then the Bar Code voucher X has amount 5000 cents, wallet balance 70000 cents and duration 300 seconds
     When the point of sale pos_1 of merchant 1 authorizes the transaction X by Bar Code of amount 5000 cents without additional properties
     Then with Bar Code the transaction X is authorized
     And the wallet balance of A is 65000 cents
@@ -134,7 +134,7 @@ Feature: Dynamic Bar Code voucher payment without product GTIN
     And the onboard of A becomes OK within 300 seconds
     And the merchant 1 is qualified
     When the citizen A creates a Bar Code voucher X for 50 euros
-    Then the Bar Code voucher X has amount 5000 cents, wallet balance 70000 cents and duration 720 seconds
+    Then the Bar Code voucher X has amount 5000 cents, wallet balance 70000 cents and duration 300 seconds
     When the point of sale pos_1 of merchant 1 requests cancellation of the transaction X by Bar Code
     Then with Bar Code the transaction X is CANCELLED
     When the point of sale pos_1 of merchant 1 tries to authorize the transaction X by Bar Code of amount 5000 cents without additional properties
