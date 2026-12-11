@@ -104,6 +104,12 @@ def record_created_bar_code(context, citizen_name, trx_name, response, user_id=N
     return transaction
 
 
+@given('a non-existent Bar Code transaction {trx_name}')
+@given('the Bar Code transaction {trx_name} does not exist')
+def step_non_existent_bar_code_transaction(context, trx_name):
+    context.transactions[trx_name] = {'trxCode': 'DUMMY_NON_EXISTENT_TRX_CODE'}
+
+
 @given('the end date of transaction {trx_name} by Bar Code is set to the past')
 def step_set_bar_code_end_date_to_past(context, trx_name):
     end_date = datetime.datetime.now(ZoneInfo('Europe/Rome')) - datetime.timedelta(days=2)
@@ -130,10 +136,13 @@ def step_update_expired_bar_code_transactions(context):
 
 
 @then('the Bar Code authorization is rejected with error {error_code}')
-def step_check_bar_code_authorization_error(context, error_code):
+@then('the Bar Code authorization is rejected with status {http_status:d} and error {error_code}')
+@then('the Bar Code authorization is rejected with HTTP {http_status:d} and error {error_code}')
+def step_check_bar_code_authorization_error(context, error_code, http_status=None):
+    expected_status = http_status if http_status is not None else 404
     response = context.latest_merchant_authorization_bar_code
-    assert response.status_code == 404, (
-        f'Expected barcode authorization HTTP 404, got '
+    assert response.status_code == expected_status, (
+        f'Expected barcode authorization HTTP {expected_status}, got '
         f'{response.status_code} {response.text}'
     )
     assert response.json()['code'] == error_code, (
