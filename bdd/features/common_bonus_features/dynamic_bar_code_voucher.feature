@@ -19,7 +19,12 @@ Feature: Dynamic Bar Code voucher creation
       | 10           | 1000         |
       | 10,50        | 1050         |
 
-  Scenario: A v2 voucher for the available balance uses the initiative duration
-    When the citizen A creates the transaction X by Bar Code with API version v2
+  Scenario Outline: A standard voucher without a requested amount uses the initiative duration
+    When the citizen A creates the transaction X by Bar Code with API version <api_version>
     Then the Bar Code voucher X has amount 4000 cents, wallet balance 4000 cents and duration 720 seconds
     And the wallet balance of A is 4000 cents
+
+    Examples:
+      | api_version |
+      | v1          |
+      | v2          |
