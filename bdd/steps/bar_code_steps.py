@@ -104,6 +104,12 @@ def record_created_bar_code(context, citizen_name, trx_name, response, user_id=N
     return transaction
 
 
+@given('a non-existent Bar Code transaction {trx_name}')
+@given('the Bar Code transaction {trx_name} does not exist')
+def step_non_existent_bar_code_transaction(context, trx_name):
+    context.transactions[trx_name] = {'trxCode': 'DUMMY_NON_EXISTENT_TRX_CODE'}
+
+
 @given('the end date of transaction {trx_name} by Bar Code is set to the past')
 def step_set_bar_code_end_date_to_past(context, trx_name):
     end_date = datetime.datetime.now(ZoneInfo('Europe/Rome')) - datetime.timedelta(days=2)
@@ -130,10 +136,13 @@ def step_update_expired_bar_code_transactions(context):
 
 
 @then('the Bar Code authorization is rejected with error {error_code}')
-def step_check_bar_code_authorization_error(context, error_code):
+@then('the Bar Code authorization is rejected with status {http_status:d} and error {error_code}')
+@then('the Bar Code authorization is rejected with HTTP {http_status:d} and error {error_code}')
+def step_check_bar_code_authorization_error(context, error_code, http_status=None):
+    expected_status = http_status if http_status is not None else 404
     response = context.latest_merchant_authorization_bar_code
-    assert response.status_code == 404, (
-        f'Expected barcode authorization HTTP 404, got '
+    assert response.status_code == expected_status, (
+        f'Expected barcode authorization HTTP {expected_status}, got '
         f'{response.status_code} {response.text}'
     )
     assert response.json()['code'] == error_code, (
@@ -198,6 +207,46 @@ def step_point_of_sale_try_to_authorize_bar_code(context, point_of_sale_name, me
                                                                                      access_token=access_token,
                                                                                      additional_properties={'productGtin': product_gtin})
     context.associated_merchant[trx_name] = merchant_name
+
+
+@when("the point of sale {point_of_sale_name} of merchant {merchant_name} authorizes the transaction {trx_name} by Bar Code of amount {amount_cents} cents")
+@when("the point of sale {point_of_sale_name} of merchant {merchant_name} authorizes the transaction {trx_name} by Bar Code of amount {amount_cents} cents without additional properties")
+@when("the point of sale {point_of_sale_name} of merchant {merchant_name} authorizes the transaction {trx_name} by Bar Code of amount {amount_cents} cents without product GTIN")
+def step_point_of_sale_authorize_bar_code_without_additional_properties(context, point_of_sale_name, merchant_name,
+                                                                       trx_name, amount_cents):
+    step_point_of_sale_try_to_authorize_bar_code_without_additional_properties(
+        context=context,
+        point_of_sale_name=point_of_sale_name,
+        merchant_name=merchant_name,
+        trx_name=trx_name,
+        amount_cents=amount_cents
+    )
+    assert context.latest_merchant_authorization_bar_code.status_code == 200, (
+        f'POS barcode authorization failed: '
+        f'{context.latest_merchant_authorization_bar_code.status_code} '
+        f'{context.latest_merchant_authorization_bar_code.text}'
+    )
+
+
+@when("the point of sale {point_of_sale_name} of merchant {merchant_name} tries to authorize the transaction {trx_name} by Bar Code of amount {amount_cents} cents")
+@when("the point of sale {point_of_sale_name} of merchant {merchant_name} tries to authorize the transaction {trx_name} by Bar Code of amount {amount_cents} cents without additional properties")
+@when("the point of sale {point_of_sale_name} of merchant {merchant_name} tries to authorize the transaction {trx_name} by Bar Code of amount {amount_cents} cents without product GTIN")
+def step_point_of_sale_try_to_authorize_bar_code_without_additional_properties(context, point_of_sale_name,
+                                                                               merchant_name, trx_name, amount_cents):
+    trx_code = context.transactions[trx_name]['trxCode']
+    access_token = get_point_of_sale_access_token(
+        merchant_name=merchant_name,
+        point_of_sale_name=point_of_sale_name
+    )
+
+    context.latest_merchant_authorization_bar_code = put_authorize_bar_code_merchant(
+        trx_code=trx_code,
+        initiative_id=context.initiative_id,
+        amount_cents=amount_cents,
+        access_token=access_token
+    )
+    context.associated_merchant[trx_name] = merchant_name
+
 
 
 @when('the point of sale {point_of_sale_name} of merchant {merchant_name} tries to capture the transaction {trx_name} by Bar Code')

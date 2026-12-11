@@ -8,5 +8,10 @@
     "initiative_id": "bonus_decoder",
     "product_gtin": "DECODER20",
     "report_suite": "Bonus Decoder"
+  },
+  "bonus_valore": {
+    "initiative_id": "bonus_valore",
+    "product_gtin": null,
+    "report_suite": "Bonus Valore"
   }
 }
