@@ -135,9 +135,12 @@ Feature: Dynamic Bar Code voucher payment without product GTIN
     And the merchant 1 is qualified
     When the citizen A creates a Bar Code voucher X for 50 euros
     Then the Bar Code voucher X has amount 5000 cents, wallet balance 70000 cents and duration 300 seconds
+    When the point of sale pos_1 of merchant 1 authorizes the transaction X by Bar Code of amount 5000 cents without additional properties
+    Then with Bar Code the transaction X is authorized
+    And the wallet balance of A is 65000 cents
     When the point of sale pos_1 of merchant 1 requests cancellation of the transaction X by Bar Code
     Then with Bar Code the transaction X is CANCELLED
+    And the wallet balance of A is 70000 cents
     When the point of sale pos_1 of merchant 1 tries to authorize the transaction X by Bar Code of amount 5000 cents without additional properties
     Then the Bar Code authorization is rejected with error PAYMENT_NOT_FOUND_OR_EXPIRED
     And the wallet balance of A is 70000 cents
-
