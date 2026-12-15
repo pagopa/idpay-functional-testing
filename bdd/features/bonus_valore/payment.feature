@@ -129,18 +129,18 @@ Feature: Dynamic Bar Code voucher payment without product GTIN
     And the wallet balance of A is 65000 cents
 
   Scenario: A merchant cannot authorize a cancelled barcode payment
-    Given the citizen A has fiscal code random
-    And the citizen A tries to onboard the initiative bonus_valore
-    And the onboard of A becomes OK within 300 seconds
-    And the merchant 1 is qualified
-    When the citizen A creates a Bar Code voucher X for 50 euros
-    Then the Bar Code voucher X has amount 5000 cents, wallet balance 70000 cents and duration 300 seconds
-    When the point of sale pos_1 of merchant 1 authorizes the transaction X by Bar Code of amount 5000 cents without additional properties
-    Then with Bar Code the transaction X is authorized
-    And the wallet balance of A is 65000 cents
-    When the point of sale pos_1 of merchant 1 requests cancellation of the transaction X by Bar Code
-    Then with Bar Code the transaction X is CANCELLED
-    And the wallet balance of A is 70000 cents
-    When the point of sale pos_1 of merchant 1 tries to authorize the transaction X by Bar Code of amount 5000 cents without additional properties
-    Then the Bar Code authorization is rejected with error PAYMENT_NOT_FOUND_OR_EXPIRED
-    And the wallet balance of A is 70000 cents
+      Given the citizen A has fiscal code random
+      And the citizen A tries to onboard the initiative bonus_valore
+      And the onboard of A becomes OK within 300 seconds
+      And the merchant 1 is qualified
+      When the citizen A creates a Bar Code voucher X for 50 euros
+      Then the Bar Code voucher X has amount 5000 cents, wallet balance 70000 cents and duration 300 seconds
+      When the point of sale pos_1 of merchant 1 authorizes the transaction X by Bar Code of amount 5000 cents without additional properties
+      Then with Bar Code the transaction X is authorized
+      And the wallet balance of A is 65000 cents
+      When the point of sale pos_1 of merchant 1 requests cancellation of the transaction X by Bar Code
+      Then with Bar Code the authorized transaction X is CANCELLED
+      And the wallet balance of A is 70000 cents
+      When the point of sale pos_1 of merchant 1 tries to authorize the transaction X by Bar Code of amount 5000 cents without additional properties
+      Then the Bar Code authorization is rejected with error PAYMENT_NOT_FOUND_OR_EXPIRED
+      And the wallet balance of A is 70000 cents

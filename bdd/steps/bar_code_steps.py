@@ -494,3 +494,28 @@ def step_point_of_sale_cancellation_is_rejected_for_captured_transaction(context
         f'got {response.status_code} {response.text}'
     )
     assert response.json()['code'] == 'PAYMENT_DELETE_NOT_ALLOWED_FOR_TRX_STATUS'
+
+@then('with Bar Code the authorized transaction {trx_name} is CANCELLED')
+def step_check_cancelled_authorized_transaction(context, trx_name):
+    assert context.latest_cancellation_response.status_code == 200, (
+        f'POS barcode cancellation failed: '
+        f'{context.latest_cancellation_response.status_code} '
+        f'{context.latest_cancellation_response.text}'
+    )
+
+    res = get_transaction_detail(
+        context.transactions[trx_name]['id'],
+        merchant_id=context.merchants[
+            context.associated_merchant[trx_name]
+        ]['id']
+    )
+
+    assert res.status_code == 200, (
+        f'Failed to get cancelled transaction {trx_name}: '
+        f'{res.status_code} {res.text}'
+    )
+
+    assert res.json()['status'] == 'CANCELLED', (
+        f'Expected transaction {trx_name} to be CANCELLED, '
+        f"got {res.json()['status']}"
+    )
