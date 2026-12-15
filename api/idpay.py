@@ -72,22 +72,6 @@ def get_available_merchant_initiatives(merchant_id, *, page=0, size=20):
     )
 
 
-def get_enrolled_merchant_initiatives(merchant_id):
-    return requests.get(
-        f'{secrets.base_path.IDPAY.internal}{settings.IDPAY.endpoints.merchant.internal_path}'
-        '/merchant/portal/initiatives',
-        headers={'x-merchant-id': merchant_id},
-        timeout=settings.default_timeout
-    )
-
-
-def put_merchant_initiative_onboarding(merchant_id, initiative_id):
-    return requests.put(
-        f'{secrets.base_path.IDPAY.internal}{settings.IDPAY.endpoints.merchant.internal_path}'
-        f'/merchant/portal/initiatives/{initiative_id}/onboarding',
-        headers={'x-merchant-id': merchant_id},
-        timeout=settings.default_timeout
-    )
 
 
 def post_merchant_create_transaction_acquirer(initiative_id,
