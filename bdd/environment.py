@@ -51,6 +51,8 @@ def before_feature(context, feature):
 
 def before_scenario(context, scenario):
     """Select scenario configuration without mutating the shared defaults."""
+    if 'merchant_blacklist' in scenario.effective_tags:
+        return
     initiative_name = select_initiative()
     context.initiative_config = INITIATIVE_CONFIGS[initiative_name].copy()
     context.product_gtin = context.initiative_config["product_gtin"]

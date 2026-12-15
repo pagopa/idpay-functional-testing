@@ -5,6 +5,17 @@ merchant. The scenario calls only the internal available-initiatives GET. It
 requires no Mongo connection, temporary blacklist entries, initiative IDs or
 enrollment changes.
 
+In GitHub, open **Actions → test-run → Run workflow** and select the branch
+containing these changes. Choose `test_type=bdd`, `feature=merchant_blacklist`,
+the target environment, and enter the existing merchant ID in
+`merchant_blacklist_merchant_id`. The `initiative` selector does not apply.
+The run uploads the isolated `allure-results-merchant_blacklist` artifact.
+
+For only the merchant portal UI, choose `test_type=ui` and
+`ui_target=Portale esercente`.
+
+To run the blacklist scenario locally:
+
 ```bash
 PARI_TARGET_ENV=dev behave --tags=@merchant_blacklist \
   -D run_merchant_blacklist=true \
