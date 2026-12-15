@@ -24,6 +24,7 @@ on:
           - all
           - bonus_elettrodomestici
           - bonus_decoder
+          - bonus_valore
           - rdb
           - portale_enti
           - merchant_portal
@@ -43,7 +44,7 @@ on:
           - all
           - bonus_elettrodomestici
           - bonus_decoder
-
+          - bonus_valore
       environment:
         description: Environment
         required: false

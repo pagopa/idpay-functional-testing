@@ -216,6 +216,39 @@ initiatives:
       refund:
         timeParameter:
           timeType: 'DAILY'
+  bonus_valore:
+    it: 'bonus_valore'
+    cashback_percentage: 100
+    budget_per_citizen: 700
+    fruition_start: '2026-05-27T00:00:00.000+02:00'
+    fruition_end: '2027-08-31T23:59:59.999+02:00'
+    creation_payloads:
+      general:
+        beneficiaryType: 'PF'
+        beneficiaryKnown: false
+        rankingEnabled: false
+        budget: 180000000
+        beneficiaryBudgetFixed: 700
+        dynamicVoucherEnabled: true
+        authorizationExpirationMinutes: 12
+        startDate: '2026-05-27'
+        endDate: '2027-08-31'
+        descriptionMap:
+          it: 'Test - Bonus Valore'
+      beneficiary:
+        automatedCriteria: [ ]
+        selfDeclarationCriteria: [ ]
+      reward:
+        initiativeRewardType: 'DISCOUNT'
+        rewardRule:
+          _type: 'rewardValue'
+          rewardValue: 100
+          rewardValueType: 'PERCENTAGE'
+        trxRule:
+          rewardLimits: [ ]
+      refund:
+        timeParameter:
+          timeType: 'DAILY'
   voucher_dinamico:
     id: 'voucher_dinamico'
     cashback_percentage: 30
