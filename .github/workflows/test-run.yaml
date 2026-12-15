@@ -27,12 +27,18 @@ on:
           - rdb
           - portale_enti
           - merchant_portal
+          - merchant_blacklist
           - report_csv
           - reward_batch
           - reward_batch_counter
           - onboarding
           - transaction
           - bar_code
+
+      merchant_blacklist_merchant_id:
+        type: string
+        description: Existing test merchant ID (required for merchant_blacklist)
+        required: false
 
       initiative:
         type: choice
@@ -88,6 +94,7 @@ jobs:
       target_env: ${{ github.event_name == 'workflow_dispatch' && inputs.environment || 'uat' }}
       feature_tag: ${{ github.event_name == 'workflow_dispatch' && inputs.feature || 'all' }}
       initiative: ${{ github.event_name == 'workflow_dispatch' && inputs.initiative || 'all' }}
+      merchant_blacklist_merchant_id: ${{ inputs.merchant_blacklist_merchant_id || '' }}
       reward_batch_cleanup: ${{ github.event_name != 'workflow_dispatch' || inputs.reward_batch_cleanup }}
     secrets: inherit
 

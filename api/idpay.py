@@ -59,6 +59,42 @@ def get_initiative_statistics_merchant_portal(initiative_id, merchant_id):
     )
 
 
+def get_available_merchant_initiatives(merchant_id, *, page=0, size=20):
+    return requests.get(
+        f'{secrets.base_path.IDPAY.internal}{settings.IDPAY.endpoints.merchant.internal_path}'
+        '/merchant/portal/initiatives/available',
+        headers={'x-merchant-id': merchant_id},
+        params={'page': page, 'size': size},
+        timeout=settings.default_timeout
+    )
+
+
+
+
+def post_merchant_create_transaction_acquirer(initiative_id,
+                                              amount_cents: int,
+                                              merchant_id: str = 'MERCHANTID',
+                                              acquirer_id: str = settings.idpay.acquirer_id,
+                                              apim_request_id: str = 'APIMREQUESTID',
+                                              mcc: str = '1234'):
+    response = requests.post(
+        f'{secrets.base_path.IDPAY.internal}{settings.IDPAY.endpoints.payment.internal_path}{settings.IDPAY.endpoints.payment.path}/',
+        headers={
+            'Content-Type': 'application/json',
+            'x-merchant-id': merchant_id,
+            'x-acquirer-id': acquirer_id,
+            'x-apim-request-id': apim_request_id
+        },
+        json={
+            'amountCents': int(amount_cents),
+            'idTrxAcquirer': str(uuid.uuid4()),
+            'initiativeId': initiative_id,
+            'mcc': mcc
+        },
+    )
+    return response
+
+
 def get_transaction_detail(transaction_id,
                            merchant_id: str = 'MERCHANTID',
                            acquirer_id: str = settings.idpay.acquirer_id

@@ -15,6 +15,10 @@ on:
         type: string
         required: true
         description: 'Behave tag to filter'
+      merchant_blacklist_merchant_id:
+        type: string
+        required: false
+        default: ''
       initiative:
         type: string
         required: true
@@ -37,8 +41,13 @@ jobs:
         id: matrix
         env:
           SELECTED_INITIATIVE: ${{ inputs.initiative }}
+          SELECTED_FEATURE: ${{ inputs.feature_tag }}
         run: |
-          initiatives=$(python3 -m conf.initiative_config matrix "$SELECTED_INITIATIVE")
+          if [ "$SELECTED_FEATURE" = "merchant_blacklist" ]; then
+            initiatives='["merchant_blacklist"]'
+          else
+            initiatives=$(python3 -m conf.initiative_config matrix "$SELECTED_INITIATIVE")
+          fi
           echo "initiatives=$initiatives" >> "$GITHUB_OUTPUT"
 
   run-bdd-feature-tests:
@@ -57,6 +66,7 @@ jobs:
       PARI_TARGET_ENV: ${{ inputs.target_env }}
       FEATURE_TAG: ${{ inputs.feature_tag == 'all' && matrix.initiative || inputs.feature_tag }}
       PARI_FEATURE_INITIATIVE: ${{ matrix.initiative }}
+      MERCHANT_BLACKLIST_MERCHANT_ID: ${{ inputs.merchant_blacklist_merchant_id }}
       PARI_REWARD_BATCH_CLEANUP: ${{ inputs.reward_batch_cleanup }}
 
     steps:
@@ -127,6 +137,20 @@ jobs:
       - name: Run tests with Behave
         run: |
           echo "Running env=$PARI_TARGET_ENV initiative=$PARI_FEATURE_INITIATIVE tag=$FEATURE_TAG" reward_batch_cleanup=$PARI_REWARD_BATCH_CLEANUP
+          if [ "$FEATURE_TAG" = "merchant_blacklist" ]; then
+            if [ -z "${MERCHANT_BLACKLIST_MERCHANT_ID//[[:space:]]/}" ]; then
+              echo "::error::Provide merchant_blacklist_merchant_id for the blacklist test."
+              exit 1
+            fi
+            python3 -m pipenv run behave bdd/features/merchant_blacklist/adhesion.feature \
+              --tags '@merchant_blacklist' \
+              -D run_merchant_blacklist=true \
+              -D "merchant_blacklist_merchant_id=$MERCHANT_BLACKLIST_MERCHANT_ID" \
+              --junit --junit-directory "tests/reports/behave" \
+              --format pretty -o /dev/stdout \
+              --format allure_behave.formatter:AllureFormatter -o allure-results
+            exit $?
+          fi
           INITIATIVE_FILTER=$(python3 -m conf.initiative_config filter "$PARI_FEATURE_INITIATIVE")
           if [ "$FEATURE_TAG" = "all" ]; then
             python3 -m pipenv run behave --no-capture-hooks\
@@ -155,7 +179,11 @@ jobs:
         if: always()
         run: |
           if [ -d allure-results ]; then
-            python3 util/sanitize-allure-results.py allure-results --initiative "$PARI_FEATURE_INITIATIVE"
+            if [ "$FEATURE_TAG" = "merchant_blacklist" ]; then
+              python3 util/sanitize-allure-results.py allure-results
+            else
+              python3 util/sanitize-allure-results.py allure-results --initiative "$PARI_FEATURE_INITIATIVE"
+            fi
           else
             echo "No allure-results directory to sanitize"
           fi
@@ -170,7 +198,7 @@ jobs:
 
   publish-bdd-report:
     needs: run-bdd-feature-tests
-    if: ${{ always() && inputs.target_env == 'uat' && github.event_name != 'pull_request' }}
+    if: ${{ always() && inputs.target_env == 'uat' && inputs.feature_tag != 'merchant_blacklist' && github.event_name != 'pull_request' }}
     runs-on: ubuntu-24.04
     env:
       TARGET_ENV: ${{ inputs.target_env }}

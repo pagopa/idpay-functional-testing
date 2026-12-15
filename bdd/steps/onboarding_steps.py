@@ -1,6 +1,5 @@
 import time
 from hashlib import sha256
-from datetime import datetime
 
 from behave import given
 from behave import then
