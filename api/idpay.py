@@ -5,8 +5,6 @@ import requests
 
 from conf.configuration import secrets
 from conf.configuration import settings
-from util.dataset_utility import tomorrow_date
-from util.dataset_utility import yesterday_date
 
 
 def timeline(initiative_id, token, page: int = 0):

@@ -3,7 +3,6 @@ import time
 
 from api.idpay import get_merchant_processed_transactions
 from api.idpay import get_reward_batch_detail
-from api.idpay import obtain_merchant_test_token
 from api.transaction import delete_reward_batch_cleanup
 from api.transaction import get_approved_reward_batch_download
 from api.transaction import get_merchant_transactions_processed
