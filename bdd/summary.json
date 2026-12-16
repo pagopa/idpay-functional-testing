@@ -1,1 +1,1 @@
-{"name":"BDD Report #444","stats":{"failed":5,"broken":0,"skipped":0,"passed":43,"unknown":0,"total":48},"status":"failed","duration":1517470,"createdAt":1797343433730,"plugin":"Allure2","meta":{"reportId":"989f703c-5e78-46fa-a979-a50e095c234f","singleFile":false}}
+{"name":"BDD Report #445","stats":{"failed":41,"broken":0,"skipped":0,"passed":254,"unknown":0,"total":295},"status":"failed","duration":2002553,"createdAt":1797399451473,"plugin":"Allure2","meta":{"reportId":"e88fed53-8020-42fa-bc12-fd4df4f3770d","singleFile":false}}
