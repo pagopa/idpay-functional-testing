@@ -22,7 +22,6 @@ repos:
         exclude_types: [ sql ]
         # Python-specific hooks
       - id: check-ast
-      - id: check-docstring-first
       - id: double-quote-string-fixer
       - id: name-tests-test
         args: [ --pytest-test-first ]

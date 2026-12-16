@@ -1,0 +1,37 @@
+{
+  "name": "idpay-functional-testing-ux-ui",
+  "version": "1.0.0",
+  "description": "Cucumber (with Playwright) UX/UI tests for IDPay functional testing",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "codegen": "playwright codegen",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "ux-ui:run": "tsx scripts/run.ts",
+    "ux-ui:dry-run": "cucumber-js --dry-run",
+    "ux-ui:demo": "tsx scripts/run.ts --profile demo",
+    "typecheck": "tsc"
+  },
+  "author": "pagoPA",
+  "license": "MIT",
+  "devDependencies": {
+    "@cucumber/cucumber": "13.3.0",
+    "@eslint/js": "9.39.5",
+    "@playwright/test": "1.65.0",
+    "@types/node": "^22.5.5",
+    "allure-cucumberjs": "3.16.0",
+    "allure-js-commons": "3.16.0",
+    "dotenv": "^16.4.5",
+    "eslint": "^9.10.0",
+    "eslint-config-prettier": "^9.1.0",
+    "eslint-plugin-prettier": "^5.2.1",
+    "globals": "^15.10.0",
+    "prettier": "^3.3.3",
+    "tsx": "4.23.15",
+    "typescript": "<5.6.0",
+    "typescript-eslint": "8.72.1",
+    "yaml": "2.9.1"
+  }
+}

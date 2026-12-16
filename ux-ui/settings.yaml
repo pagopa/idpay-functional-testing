@@ -1,0 +1,3 @@
+# UX/UI settings; SECRET_PATH and TARGET_ENV are in conf/settings.yaml at the repository root.
+# Institution chosen on Selfcare by welfare_esercenti (UI_INSTITUTION_NAME overrides it).
+MERCHANT_INSTITUTION_NAME: "Esercente di test IdPay"

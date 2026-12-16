@@ -1,0 +1,4 @@
+# Shared by the BDD (be/) and UX/UI (ux-ui/) tests. Override with PARI_SECRET_PATH and PARI_TARGET_ENV.
+# Relative to the repository root.
+SECRET_PATH: "conf/pari-feature-secrets.json"
+TARGET_ENV: "uat"

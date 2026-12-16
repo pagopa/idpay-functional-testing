@@ -52,15 +52,15 @@
 
 Run:
 
-- `pipenv run pip freeze > requirements.txt`
-- `pipenv install -r requirements.txt`
+- `cd be && pipenv run pip freeze > requirements.txt`
+- `cd be && pipenv install -r requirements.txt`
 
 and check for changes.
 
 - [ ] Yes
-  - [ ] `requirements.txt`
-  - [ ] `Pipfile`
-  - [ ] `Pipfile.lock`
+  - [ ] `be/requirements.txt`
+  - [ ] `be/Pipfile`
+  - [ ] `be/Pipfile.lock`
 - [ ] Not needed
 - [ ] No (_please provide further information_)
 

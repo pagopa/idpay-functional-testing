@@ -1,0 +1,271 @@
+name: test-run-ux-ui
+
+permissions:
+  contents: read
+
+on:
+  workflow_call:
+    inputs:
+      target_env:
+        type: string
+        required: true
+        description: 'Target environment for UX/UI tests (dev, uat)'
+      ui_target:
+        type: string
+        required: true
+        description: 'UI target to test (all, welfare_enti, welfare_esercenti, rdb, pari_utente)'
+      tags:
+        type: string
+        required: false
+        default: ''
+        description: 'Extra Cucumber tag expression for the Gherkin UX/UI scenarios, e.g. @login'
+
+jobs:
+  resolve-ux-ui-targets:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.resolve.outputs.matrix }}
+    steps:
+      - name: Resolve UI targets matrix
+        id: resolve
+        run: |
+          TARGET=$(echo "${{ inputs.ui_target }}" | tr '[:upper:]' '[:lower:]')
+          case "$TARGET" in
+            all)
+              MATRIX='["welfare_enti","welfare_esercenti","rdb","pari_utente"]'
+              ;;
+            welfare_enti|welfare_esercenti|rdb|pari_utente)
+              MATRIX="[\"$TARGET\"]"
+              ;;
+            *)
+              echo "::error::Unsupported ui_target '${{ inputs.ui_target }}'. Allowed values: all, welfare_enti, welfare_esercenti, rdb, pari_utente"
+              exit 1
+              ;;
+          esac
+          echo "matrix=$MATRIX" >> "$GITHUB_OUTPUT"
+
+  run-ux-ui-tests:
+    needs: resolve-ux-ui-targets
+    permissions:
+      id-token: write
+      contents: read
+    timeout-minutes: 60
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.target_env }}
+    strategy:
+      fail-fast: false
+      matrix:
+        target: ${{ fromJson(needs.resolve-ux-ui-targets.outputs.matrix) }}
+
+    defaults:
+      run:
+        working-directory: ux-ui
+
+    env:
+      PARI_TARGET_ENV: ${{ inputs.target_env }}
+      UI_TARGET: ${{ matrix.target }}
+      UI_TAGS: ${{ inputs.tags }}
+      KEYVAULT_NAME: ${{ secrets.KEYVAULT_NAME }}
+      SECRET_NAME: ${{ secrets.SECRET_NAME }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v7.0.1
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: ux-ui/.nvmrc
+          cache: npm
+          cache-dependency-path: ux-ui/package-lock.json
+
+      - name: Azure Login
+        uses: azure/login@6c251865b4e6290e7b78be643ea2d005bc51f69a #v2.1.1
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Retrieve Key Vault secret as JSON file
+        run: |
+          echo "Fetching secret from Key Vault..."
+
+          mkdir -p "$GITHUB_WORKSPACE/secrets"
+
+          az keyvault secret show \
+            --name "$SECRET_NAME" \
+            --vault-name "$KEYVAULT_NAME" \
+            --query 'value' -o json | jq -r '.' > "$GITHUB_WORKSPACE/secrets/pari-feature-secrets.json"
+
+          if [ ${PIPESTATUS[0]} -ne 0 ]; then
+            echo "::error::Failed to fetch secret from Key Vault"
+            exit 1
+          fi
+
+          if [ ! -s "$GITHUB_WORKSPACE/secrets/pari-feature-secrets.json" ]; then
+            echo "::error::Secret file is empty"
+            exit 1
+          fi
+
+          if ! jq empty "$GITHUB_WORKSPACE/secrets/pari-feature-secrets.json" 2>/dev/null; then
+            echo "::error::Invalid JSON format in secrets file"
+            exit 1
+          fi
+
+          echo "PARI_SECRET_PATH=$GITHUB_WORKSPACE/secrets/pari-feature-secrets.json" >> "$GITHUB_ENV"
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Install Playwright browser
+        run: ./node_modules/.bin/playwright install --with-deps chromium
+
+      - name: Run Cucumber UX/UI scenarios for target
+        run: |
+          rm -rf ./playwright/.auth ./test-results ./allure-results-ux-ui
+          npm run ux-ui:run
+
+      - name: Collect target report
+        if: always()
+        run: |
+          mkdir -p "./ux-ui-reports/${{ matrix.target }}"
+          if [ -d ./allure-results-ux-ui ]; then
+            python3 ../be/util/sanitize-allure-results.py ./allure-results-ux-ui
+            cp -r ./allure-results-ux-ui "./ux-ui-reports/${{ matrix.target }}/allure-results"
+          fi
+
+      - name: Upload UX/UI results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ux-ui-test-results-${{ matrix.target }}
+          path: |
+            ./ux-ui/ux-ui-reports
+          if-no-files-found: ignore
+
+  collect-ux-ui-results:
+    needs: run-ux-ui-tests
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download per-target UX/UI artifacts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 #v8.0.2
+
+        with:
+          pattern: ux-ui-test-results-*
+          merge-multiple: true
+          path: ./ux-ui-reports
+
+      - name: Upload consolidated UX/UI artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ux-ui-test-results
+          path: ./ux-ui-reports
+          if-no-files-found: ignore
+
+  publish-ux-ui-report:
+    needs: collect-ux-ui-results
+    if: ${{ always() && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v7.0.1
+
+      - name: Download UX/UI report artifact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 #v8.0.2
+
+        with:
+          name: ux-ui-test-results
+          path: ./ux-ui-artifacts/ux-ui-reports
+
+      - name: Check if UX/UI results exist
+        id: check_report
+        if: always()
+        run: |
+          if [ -d "./ux-ui-artifacts/ux-ui-reports" ]; then
+            echo "exists=true" >> $GITHUB_OUTPUT
+          else
+            echo "exists=false" >> $GITHUB_OUTPUT
+          fi
+
+      - uses: actions/setup-java@03ad4de0992f5dab5e18fcb136590ce7c4a0ac95
+        if: always() && steps.check_report.outputs.exists == 'true'
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Build Allure report of Cucumber UX/UI scenarios
+        if: always() && steps.check_report.outputs.exists == 'true'
+        run: |
+          mkdir -p ./merged-allure-results-ux-ui
+          for RESULTS_DIR in ./ux-ui-artifacts/ux-ui-reports/*/allure-results; do
+            [ -d "$RESULTS_DIR" ] && cp -r -- "$RESULTS_DIR"/. ./merged-allure-results-ux-ui/
+          done
+          if [ -z "$(ls -A ./merged-allure-results-ux-ui)" ]; then
+            echo "No Cucumber UX/UI results to report"
+            exit 0
+          fi
+          npm install -g allure-commandline --no-fund --no-audit
+          allure generate ./merged-allure-results-ux-ui --clean -o ./allure-report-ux-ui
+          python3 be/util/sanitize-allure-results.py ./allure-report-ux-ui
+
+      - name: Copy the Allure report into the published pages
+        if: always() && steps.check_report.outputs.exists == 'true'
+        run: |
+          if [ -d ./allure-report-ux-ui ]; then
+            mkdir -p ./public/reports
+            cp -r ./allure-report-ux-ui "./public/reports/${{ github.run_id }}"
+            echo "UX/UI report: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/reports/${{ github.run_id }}/"
+          fi
+
+      - name: Generate index page with report links
+        if: always() && steps.check_report.outputs.exists == 'true'
+        continue-on-error: true
+        run: |
+          mkdir -p ./public/reports
+          git fetch origin gh-pages:gh-pages || true
+          git worktree add -f ./existing-reports gh-pages || true
+
+          if [ -d "./existing-reports/reports" ]; then
+            for REPORT_DIR in ./existing-reports/reports/*; do
+              if [ "$(basename "$REPORT_DIR")" != "${{ github.run_id }}" ]; then
+                cp -r -- "$REPORT_DIR" ./public/reports/ || true
+              fi
+            done
+          fi
+
+          cd ./public/reports
+          REPORT_LIST=""
+          for d in $(find . -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | grep -E '^[0-9]+$' | sort -nr); do
+            REPORT_LIST="${REPORT_LIST}<li><a href='./reports/${d}/'>Report Run #${d}</a></li>"
+          done
+          cd ../..
+
+          cat << 'EOF' > ./public/index.html
+          <!DOCTYPE html>
+          <html lang="it">
+          <head>
+            <meta charset="UTF-8">
+            <title>Storico Test UX/UI IDPay</title>
+          </head>
+          <body>
+            <h1>Storico Test UX/UI IDPay</h1>
+            <ul>
+              __REPORT_LIST__
+            </ul>
+          </body>
+          </html>
+          EOF
+
+          sed -i "s|__REPORT_LIST__|${REPORT_LIST}|g" ./public/index.html
+
+      - name: Upload UX/UI report to GitHub Pages
+        if: success() && steps.check_report.outputs.exists == 'true'
+        uses: peaceiris/actions-gh-pages@4f9cc6602d3f66b9c108549d475ec49e8ef4d45e #v4.0.0
+        with:
+          publish_dir: ./public
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          keep_files: true
+

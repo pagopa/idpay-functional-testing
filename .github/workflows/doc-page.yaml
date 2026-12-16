@@ -22,21 +22,27 @@ jobs:
       - name: Install dependencies
         run: |
           pip install --upgrade pip
-          pip install behave mkdocs-material
+          pip install behave mkdocs-material pyyaml
 
       - name: Build Docs
         run: |
-          python3 scenario_parser.py \
+          python3 tools/scenario_parser.py \
             --page-name "PARI Functional Testing" \
             --repo-name ${{ github.event.repository.name }} \
-            --root-dir bdd/features
-          mkdocs build
+            --source "BDD tests=be/bdd/features=https://pagopa.github.io/${{ github.event.repository.name }}/bdd" \
+            --source "UX/UI tests=ux-ui/features=https://pagopa.github.io/${{ github.event.repository.name }}/" \
+            --guide "BDD tests=RDB guide=be/docs/rdb.md" \
+            --guide "BDD tests=Family guide=be/docs/family.md" \
+            --guide "BDD tests=Merchant payment flow=be/docs/merchant-payment-flow.md" \
+            --guide "BDD tests=Reward batch counters=be/docs/reward-batch-counter-tests.md" \
+            --out .docs-build
+          mkdocs build -f .docs-build/mkdocs.yml
 
       - name: Upload to GitHub pages
         uses: peaceiris/actions-gh-pages@4f9cc6602d3f66b9c108549d475ec49e8ef4d45e #v4.0.0
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_branch: gh-pages
-          publish_dir: site
+          publish_dir: .docs-build/site
           destination_dir: docs
           keep_files: true

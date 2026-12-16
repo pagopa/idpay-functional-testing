@@ -2,68 +2,28 @@
 
 ## Project and test execution
 
-This repository is a Python 3.14.6 integration-test suite for the PARI/IDPay platform.
-The maintained BDD suites are `bdd/features/common_bonus_features`,
-`bdd/features/bonus_elettrodomestici` and `bdd/features/bonus_decoder`, with reusable
-Behave steps in `bdd/steps`. `tests/unit` contains offline unittest checks with
-mocked HTTP operations. The historical pytest integration suite has been retired. Family coverage for both Bonuses
-lives in `bdd/features/common_bonus_features/family`; see `docs/family.md`.
-`archive/family` preserves the originals for reference. Current Bonus rules allow
-one beneficiary per family; do not restore the historical shared 300-euro budget,
-DEMANDED onboarding or QR/IDPay Code flows without a validated business requirement.
+This repository has two test projects, each with its own README for setup and commands:
 
-`archive/ranking` preserves the historical `ranking` and `ranking_family` scenarios
-and dependency references for possible reuse by Bonus Valore. It is not an active
-or validated suite. Do not remove this archive as unused code or add it to normal
-BDD execution without an explicit decision to reactivate and adapt it.
+- `be/`: Python 3.14.6 behave integration tests of the PARI/IDPay backend. See `be/README.md`.
+  Paths below are relative to `be/` and commands run from `be/`.
+- `ux-ui/`: Cucumber (Gherkin) tests of the portals, with Playwright as the browser library. See `ux-ui/README.md`.
 
-Install locked dependencies with `pipenv sync`. CI runs BDD through
-`.github/workflows/test-run.yaml` and `.github/workflows/test-run-bdd.yaml`.
-The remote BDD jobs are skipped on pull requests; manual runs select the environment,
-feature tag and reward-batch cleanup option. The `all` matrix runs the two Bonus
-configurations separately; scenarios without either Bonus tag are outside that matrix.
-The public `/bdd/` report always represents the latest published run, including
-partial tag selections; inspect the selected tag in the linked Actions run.
-The restored CI workflow installs `allure-behave` separately for its report
-formatter. Local runs with the default formatter only need `pipenv sync`.
+Shared: `.github/workflows/test-run.yaml` (entry point), `tools/scenario_parser.py` (docs site,
+see `README.md`) and `conf/`: `settings.yaml` (secrets path and target environment) and the Key Vault
+secret template `pari-feature-secrets-template.json`.
 
-Use `conf/pari-feature-secrets-template.json` to prepare an ignored local secret
-file, or select a secure file with `PARI_SECRET_PATH`. `PARI_TARGET_ENV` selects its
-top-level environment section (default: `uat`). The template contains placeholders
-and is only suitable for offline checks. Remote runs need environment connectivity
-and credentials; CI retrieves them from Azure Key Vault. Never commit populated
-secrets, tokens, certificates, private keys, environment identities or raw reports.
+`archive/ranking` and `archive/family` preserve historical scenarios for possible reuse. They
+are not active suites: do not remove them as unused code or add them to normal execution
+without an explicit decision.
 
-Commands below use Bash environment syntax; in PowerShell set the corresponding
-`$env:PARI_SECRET_PATH` and `$env:PARI_TARGET_ENV` before invoking the command.
-
-```bash
-# Offline unit tests and active BDD step resolution; no remote requests
-PARI_SECRET_PATH=conf/pari-feature-secrets-template.json PARI_TARGET_ENV='<ENV>' pipenv run python -m unittest discover -s tests/unit -v
-PARI_SECRET_PATH=conf/pari-feature-secrets-template.json PARI_TARGET_ENV='<ENV>' PARI_FEATURE_INITIATIVE=bonus_elettrodomestici pipenv run behave --dry-run
-
-# Remote BDD with real, ignored environment configuration
-PARI_TARGET_ENV=uat PARI_FEATURE_INITIATIVE=bonus_elettrodomestici pipenv run behave bdd/features/common_bonus_features bdd/features/bonus_elettrodomestici bdd/features/bonus_decoder --tags bonus_elettrodomestici
-PARI_TARGET_ENV=uat PARI_FEATURE_INITIATIVE=bonus_decoder pipenv run behave bdd/features/bonus_decoder/onboarding.feature --name "Citizen who has not paid Canone TV tries to onboard unsuccessfully"
-
-# Local JUnit report; add the Allure formatter only when installed
-PARI_TARGET_ENV=uat PARI_FEATURE_INITIATIVE=bonus_decoder pipenv run behave bdd/features/common_bonus_features bdd/features/bonus_elettrodomestici bdd/features/bonus_decoder --tags bonus_decoder --junit --junit-directory tests/reports/behave
-
-pre-commit run --all-files
-
-# Documentation; install mkdocs-material as in the docs workflow
-python scenario_parser.py --page-name "PARI Functional Testing" --repo-name idpay-functional-testing --root-dir bdd/features
-mkdocs build --strict
-```
-
-The configured pre-commit hooks check Python AST/import order/double-quoted strings,
-JSON/YAML/XML, private keys, line endings and whitespace. They can rewrite files;
-review their changes. Keep `Pipfile`, `Pipfile.lock` and `requirements.txt` consistent
-when changing dependencies; avoid freezing unrelated local tools into runtime requirements.
+Use the secrets template only for offline checks; never commit populated secrets, tokens,
+certificates, private keys, environment identities or raw reports. Keep `Pipfile`, `Pipfile.lock`
+and `requirements.txt` consistent (`python3 tools/check_requirements.py` runs on pull requests).
+The configured pre-commit hooks can rewrite files; review their changes.
 
 ## Architecture and configuration
 
-`conf/configuration.py` exposes Dynaconf `settings` from `settings.yaml` and
+`conf/configuration.py` exposes Dynaconf `settings` from `../conf/settings.yaml` and `settings.yaml`, and
 `secrets` from the selected environment. Configuration fails explicitly for a missing
 or empty environment. Keep API paths, timeouts, state constants and initiative
 payloads in settings; keep URLs, credentials and environment-specific IDs in secrets.
@@ -112,7 +72,7 @@ business assertions, and do not claim an environment is clean from passing count
   and invalid data, rather than selecting deployment configuration.
 - Preserve asynchronous polling and meaningful assertions. Do not suppress failures
   or extend timeouts simply to obtain a passing result; diagnose the service state.
-- `scenario_parser.py` generates MkDocs pages from active Gherkin. Change feature
+- `tools/scenario_parser.py` (repository root) generates MkDocs pages from active Gherkin of `be/` and `ux-ui/`. Change feature
   sources and steps, not generated `docs/index.md`, feature pages or `mkdocs.yml`.
   Keep the ranking archive outside the active docs and runner roots.
 - Raw JSON/JUnit/Allure logs can contain identities and tokens. Keep them ignored,

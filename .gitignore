@@ -50,7 +50,7 @@ coverage.xml
 *.py,cover
 .hypothesis/
 .pytest_cache/
-/tests/reports/
+/be/tests/reports/
 
 # Translations
 *.mo
@@ -117,9 +117,6 @@ venv.bak/
 # Rope project settings
 .ropeproject
 
-# mkdocs documentation
-/site
-
 # mypy
 .mypy_cache/
 .dmypy.json
@@ -134,8 +131,8 @@ dmypy.json
 .idea/
 
 # Ignore dynaconf secret files
-conf/pari-feature-secrets*.json
-!conf/pari-feature-secrets-template.json
+/conf/pari-feature-secrets*.json
+!/conf/pari-feature-secrets-template.json
 /secrets/
 *.p12
 *.pfx
@@ -153,12 +150,8 @@ service-account*.json
 *.pgp
 *.asc
 
-# Exclude MKDocs files
-/docs/features/
-/docs/index.md
-/docs/components/
-/docs/all_scenarios.txt
-/mkdocs.yml
+# Docs site built by tools/scenario_parser.py
+/.docs-build/
 .vscode/settings.json
 
 # Local tools, generated reports and temporary data
@@ -172,9 +165,9 @@ merged-allure-results/
 *.swp
 *~
 
-# Node and Playwright artifacts
+# Node artifacts
 node_modules/
-playwright-report/
 test-results/
-playwright/.auth/
-tests/ui/recordings/
+ux-ui/playwright/.auth/
+ux-ui/recordings/
+cucumber-report/
