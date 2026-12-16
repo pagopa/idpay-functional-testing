@@ -524,7 +524,7 @@ export async function performOneIdentityLogin(page: Page, config: UiConfig, debu
   let currentPage = page;
   const loginUrl = `${config.baseUrl}${config.loginPath}`;
   const deadlineMs = Date.now() + LOGIN_BUDGET_MS;
-  console.log(`Login on ${loginUrl} as ${maskUser(config.username)}`);
+  console.log('Starting One Identity login flow');
   await currentPage.goto(loginUrl);
 
   if (config.loginButtonName) {
