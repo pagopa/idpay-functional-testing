@@ -207,7 +207,7 @@ jobs:
             echo "No Cucumber UX/UI results to report"
             exit 0
           fi
-          npm install -g allure-commandline --no-fund --no-audit
+          npm install -g allure-commandline@2.46.2 --ignore-scripts --no-fund --no-audit
           allure generate ./merged-allure-results-ux-ui --clean -o ./allure-report-ux-ui
           python3 be/util/sanitize-allure-results.py ./allure-report-ux-ui
 

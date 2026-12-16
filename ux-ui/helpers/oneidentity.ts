@@ -14,11 +14,6 @@ type FillResult = {
   context: FillContext;
 };
 
-/** First and last two characters only, so logs show which test user is used. */
-function maskUser(username: string): string {
-  return username.length > 4 ? `${username.slice(0, 2)}***${username.slice(-2)}` : '***';
-}
-
 function remainingMs(deadlineMs: number, minMs = 1000): number {
   return Math.max(minMs, deadlineMs - Date.now());
 }
