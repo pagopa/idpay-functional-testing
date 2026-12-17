@@ -187,35 +187,22 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    env:
+      # Latest report in /ux-ui/<env>/, every run in /ux-ui/<env>/<run number>/ (linked from the docs site).
+      PAGES_DIR: ux-ui/${{ inputs.target_env }}
+      PAGES_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v7.0.1
 
       - name: Download UX/UI report artifact
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 #v8.0.2
-
         with:
           name: ux-ui-test-results
           path: ./ux-ui-artifacts/ux-ui-reports
 
-      - name: Check if UX/UI results exist
-        id: check_report
-        if: always()
-        run: |
-          if [ -d "./ux-ui-artifacts/ux-ui-reports" ]; then
-            echo "exists=true" >> $GITHUB_OUTPUT
-          else
-            echo "exists=false" >> $GITHUB_OUTPUT
-          fi
-
-      - uses: actions/setup-java@03ad4de0992f5dab5e18fcb136590ce7c4a0ac95
-        if: always() && steps.check_report.outputs.exists == 'true'
-        with:
-          distribution: 'temurin'
-          java-version: '21'
-
-      - name: Build Allure report of Cucumber UX/UI scenarios
-        if: always() && steps.check_report.outputs.exists == 'true'
+      - name: Merge the results of every portal
+        id: merge
         run: |
           mkdir -p ./merged-allure-results-ux-ui
           for RESULTS_DIR in ./ux-ui-artifacts/ux-ui-reports/*/allure-results; do
@@ -223,72 +210,56 @@ jobs:
           done
           if [ -z "$(ls -A ./merged-allure-results-ux-ui)" ]; then
             echo "No Cucumber UX/UI results to report"
-            exit 0
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=true" >> "$GITHUB_OUTPUT"
           fi
+
+      - name: Load test report history
+        if: steps.merge.outputs.exists == 'true'
+        continue-on-error: true
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v7.0.1
+        with:
+          ref: gh-pages
+          path: gh-pages
+
+      - uses: actions/setup-java@03ad4de0992f5dab5e18fcb136590ce7c4a0ac95
+        if: steps.merge.outputs.exists == 'true'
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Build Allure report of Cucumber UX/UI scenarios
+        if: steps.merge.outputs.exists == 'true'
+        run: |
           echo "TARGET_ENV=${{ inputs.target_env }}" > ./merged-allure-results-ux-ui/environment.properties
+          if [ -d "gh-pages/$PAGES_DIR/last-history" ]; then
+            mkdir -p ./merged-allure-results-ux-ui/history
+            cp -R "gh-pages/$PAGES_DIR/last-history/." ./merged-allure-results-ux-ui/history/
+          fi
           npm install -g allure-commandline@2.46.2 --ignore-scripts --no-fund --no-audit
           allure generate ./merged-allure-results-ux-ui --clean -o ./allure-report-ux-ui \
-            --report-name "UX/UI tests - ${{ inputs.target_env }}"
+            --report-name "UX/UI tests - ${{ inputs.target_env }} #${{ github.run_number }}"
+          mkdir -p ./allure-report-ux-ui/last-history
+          if [ -d ./allure-report-ux-ui/history ]; then
+            cp -R ./allure-report-ux-ui/history/. ./allure-report-ux-ui/last-history/
+          fi
           python3 be/util/sanitize-allure-results.py ./allure-report-ux-ui
 
-      - name: Copy the Allure report into the published pages
-        if: always() && steps.check_report.outputs.exists == 'true'
+      - name: Prepare latest and per-run UX/UI reports
+        if: steps.merge.outputs.exists == 'true'
         run: |
-          if [ -d ./allure-report-ux-ui ]; then
-            mkdir -p ./public/reports
-            cp -r ./allure-report-ux-ui "./public/reports/${{ github.run_id }}"
-            echo "${{ inputs.target_env }}" > "./public/reports/${{ github.run_id }}/target_env.txt"
-            echo "UX/UI report: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/reports/${{ github.run_id }}/"
-          fi
+          mkdir -p "ux-ui-publish/$GITHUB_RUN_NUMBER"
+          cp -R ./allure-report-ux-ui/. ux-ui-publish/
+          cp -R ./allure-report-ux-ui/. "ux-ui-publish/$GITHUB_RUN_NUMBER/"
+          echo "UX/UI report: $PAGES_URL/$PAGES_DIR/$GITHUB_RUN_NUMBER/"
 
-      - name: Generate index page with report links
-        if: always() && steps.check_report.outputs.exists == 'true'
-        continue-on-error: true
-        run: |
-          mkdir -p ./public/reports
-          git fetch origin gh-pages:gh-pages || true
-          git worktree add -f ./existing-reports gh-pages || true
-
-          if [ -d "./existing-reports/reports" ]; then
-            for REPORT_DIR in ./existing-reports/reports/*; do
-              if [ "$(basename "$REPORT_DIR")" != "${{ github.run_id }}" ]; then
-                cp -r -- "$REPORT_DIR" ./public/reports/ || true
-              fi
-            done
-          fi
-
-          cd ./public/reports
-          REPORT_LIST=""
-          for d in $(find . -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | grep -E '^[0-9]+$' | sort -nr); do
-            ENV_LABEL=""
-            [ -f "./${d}/target_env.txt" ] && ENV_LABEL=" ($(tr -cd 'a-z' < "./${d}/target_env.txt"))"
-            REPORT_LIST="${REPORT_LIST}<li><a href='./reports/${d}/'>Report Run #${d}${ENV_LABEL}</a></li>"
-          done
-          cd ../..
-
-          cat << 'EOF' > ./public/index.html
-          <!DOCTYPE html>
-          <html lang="it">
-          <head>
-            <meta charset="UTF-8">
-            <title>Storico Test UX/UI IDPay</title>
-          </head>
-          <body>
-            <h1>Storico Test UX/UI IDPay</h1>
-            <ul>
-              __REPORT_LIST__
-            </ul>
-          </body>
-          </html>
-          EOF
-
-          sed -i "s|__REPORT_LIST__|${REPORT_LIST}|g" ./public/index.html
-
-      - name: Upload UX/UI report to GitHub Pages
-        if: success() && steps.check_report.outputs.exists == 'true'
+      - name: Publish UX/UI report to GitHub Pages
+        if: steps.merge.outputs.exists == 'true'
         uses: peaceiris/actions-gh-pages@4f9cc6602d3f66b9c108549d475ec49e8ef4d45e #v4.0.0
         with:
-          publish_dir: ./public
           github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: ux-ui-publish
+          destination_dir: ${{ env.PAGES_DIR }}
           keep_files: true
-

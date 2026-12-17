@@ -4,15 +4,16 @@ Run from the repository root (see .github/workflows/doc-page.yaml):
 
     python3 tools/scenario_parser.py \
         --page-name "PARI Functional Testing" --repo-name idpay-functional-testing \
-        --source "BDD tests=be/bdd/features=https://pagopa.github.io/idpay-functional-testing/bdd" \
-        --source "UX/UI tests=ux-ui/features=https://pagopa.github.io/idpay-functional-testing/" \
+        --source "BDD tests=be/bdd/features" --source "UX/UI tests=ux-ui/features" \
         --guide "BDD tests=RDB guide=be/docs/rdb.md" \
+        --report "BDD tests=UAT=<GitHub Pages URL>/bdd/" \
         --out .docs-build
     mkdocs build -f .docs-build/mkdocs.yml
 
---source LABEL=DIR[=REPORT_URL]: one section of the site per test project, linked from the home
-page; each top-level folder of DIR is a component (functionality), each feature file a page.
+--source LABEL=DIR: one section of the site per test project, linked from the home page; each
+top-level folder of DIR is a component (functionality), each feature file a page.
 --guide SECTION=TITLE=PATH: a Markdown guide shown in the section with that label.
+--report SECTION=TITLE=URL: an Allure report (e.g. one per environment) of the section with that label.
 """
 import argparse
 import os
@@ -26,10 +27,11 @@ from behave.parser import Parser
 
 CLI = argparse.ArgumentParser(description=__doc__.splitlines()[0])
 CLI.add_argument('--exclude-tags', nargs='*', type=str, default=['skip', 'need_fix', 'ignore'])
-CLI.add_argument('--page-name', required=True)
-CLI.add_argument('--repo-name', required=True)
-CLI.add_argument('--source', action='append', required=True, help='LABEL=DIR[=REPORT_URL]')
+CLI.add_argument('--page-name', nargs=1, required=True)
+CLI.add_argument('--repo-name', nargs=1, required=True)
+CLI.add_argument('--source', action='append', required=True, help='LABEL=DIR')
 CLI.add_argument('--guide', action='append', default=[], help='SECTION=TITLE=PATH of a Markdown guide')
+CLI.add_argument('--report', action='append', default=[], help='SECTION=TITLE=URL of an Allure report')
 CLI.add_argument('--out', default='.docs-build', help='output folder (mkdocs.yml and docs/)')
 args = CLI.parse_args()
 
@@ -60,14 +62,17 @@ guides = {}
 for guide in args.guide:
     section_label, title, path = guide.split('=', 2)
     guides.setdefault(section_label, []).append((title, path))
+reports = {}
+for report in args.report:
+    section_label, title, url = report.split('=', 2)
+    reports.setdefault(section_label, []).append((title, url))
 
 all_scenarios = []
-index_lines = [f'# {args.page_name}\n']
+index_lines = [f'# {args.page_name[0]}\n']
 nav_sections = []
 
 for source in args.source:
-    label, root, *report = source.split('=', 2)
-    report_url = report[0] if report else None
+    label, root = source.split('=', 1)
     section = slug(label)
     section_lines = [f'# {label}\n', '## Scenarios\n']
     components_nav = []
@@ -112,9 +117,13 @@ for source in args.source:
             section_lines.append(f'- [{title}]({os.path.basename(path)})')
             guides_nav.append({title: page})
         section_nav.append({'Guides': guides_nav})
-    if report_url:
-        section_lines.append(f'\n## Test report\n\n[{label} report]({report_url})')
-        section_nav.append({'Test report': report_url})
+    if label in reports:
+        section_lines.append('\n## Allure reports\n')
+        reports_nav = []
+        for title, url in reports.pop(label):
+            section_lines.append(f'- [{title}]({url})')
+            reports_nav.append({title: url})
+        section_nav.append({'Allure reports': reports_nav})
     with open(os.path.join(docs_dir, section, 'index.md'), 'w', encoding='utf-8') as page:
         page.write('\n'.join(section_lines) + '\n')
     index_lines.append(f'## [{label}]({section}/index.md)\n\n{section_count} scenarios\n')
@@ -122,18 +131,19 @@ for source in args.source:
 
 if guides:
     CLI.error(f'--guide for unknown sections: {", ".join(guides)}')
+if reports:
+    CLI.error(f'--report for unknown sections: {", ".join(reports)}')
 
 with open(os.path.join(docs_dir, 'index.md'), 'w', encoding='utf-8') as f:
     f.write('\n'.join(index_lines))
 with open(os.path.join(docs_dir, 'all_scenarios.txt'), 'w', encoding='utf-8') as f:
     f.write('\n'.join(sorted(all_scenarios)))
 
-repo = args.repo_name
 mkdocs_config = {
-    'site_name': args.page_name,
-    'site_url': f'https://pagopa.github.io/{repo}',
-    'repo_name': f'pagopa/{repo}',
-    'repo_url': f'https://github.com/pagopa/{repo}',
+    'site_name': args.page_name[0],
+    'site_url': f'https://pagopa.github.io/{args.repo_name[0]}',
+    'repo_name': f'pagopa/{args.repo_name[0]}',
+    'repo_url': f'https://github.com/pagopa/{args.repo_name[0]}',
     'site_author': 'PagoPA',
     'use_directory_urls': True,
     'docs_dir': 'docs',

@@ -10,7 +10,7 @@ projects, each in its own folder with its own configuration, dependencies and RE
 | Tools | behave (Python) | Cucumber with Playwright (TypeScript) |
 | Tests | `be/bdd/features` | `ux-ui/features` |
 | Workflow | `.github/workflows/test-run-bdd.yaml` | `.github/workflows/test-run-ux-ui.yaml` |
-| Report | Allure, `/bdd/` | Allure, `/reports/<run>/` |
+| Report | Allure, `/bdd/` (uat), `/bdd/dev/` (dev) | Allure, `/ux-ui/uat/`, `/ux-ui/dev/` |
 
 ## How to run the backend tests
 
@@ -48,6 +48,10 @@ Details and credentials: [ux-ui/README.md](ux-ui/README.md).
 | Every evening at 19 (Europe/Rome) | all (dev) | nothing |
 | Manual: **Actions > test-run > Run workflow** | `test_type: be` or `all`, then the `BE:` options | `test_type: ux-ui` or `all`, then the `UX/UI:` options |
 
+The GitHub Pages site of the repository opens the docs site: from the home
+page choose BDD tests or UX/UI tests; each section links its Allure reports, one for uat and one for
+dev (latest run; every run is under `<report>/<run number>/`).
+
 ## Shared
 
 - Secrets: one Key Vault secret `pari-feature-secrets.json` for both; the portals for UX/UI tests are under
@@ -56,7 +60,7 @@ Details and credentials: [ux-ui/README.md](ux-ui/README.md).
   `pari-feature-secrets.json` (ignored by git).
 - `be/util/sanitize-allure-results.py` also sanitizes the UX/UI Allure results.
 - `.pre-commit-config.yaml` (run `pre-commit run --all-files` from the root).
-- `tools/scenario_parser.py`: builds the docs site (https://pagopa.github.io/idpay-functional-testing/docs)
+- `tools/scenario_parser.py`: builds the docs site (`/docs/` on GitHub Pages)
   with the scenarios of `be/bdd/features` and `ux-ui/features` (workflow `doc-page.yaml`, on push to `main`).
   Locally, from the root (needs `behave`, `pyyaml`, `mkdocs-material`):
 

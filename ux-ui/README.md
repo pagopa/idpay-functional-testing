@@ -114,4 +114,5 @@ To record the steps of a new flow:
 The workflow `.github/workflows/test-run-ux-ui.yaml` reads URL and credentials from the Key Vault
 secret, runs the scenarios of each portal and uploads the Allure results as artifact
 `ux-ui-test-results`. Runs from `main` publish the Allure report on GitHub Pages under
-`/reports/<run_id>/`; the report name and the history index show the environment.
+`/ux-ui/<env>/` (latest run, with history) and `/ux-ui/<env>/<run number>/`, linked from the UX/UI
+section of the docs site.

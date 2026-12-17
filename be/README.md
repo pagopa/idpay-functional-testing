@@ -85,17 +85,17 @@ Workflows: `.github/workflows/test-run.yaml` (entry point) calls `test-run-bdd.y
 | Pull request | no remote tests; `checks.yaml` verifies that `requirements.txt` matches the Pipfile |
 | Merge queue (approved PR) | all BDD scenarios, as in the morning run |
 | Every morning at 6 (Europe/Rome) | all BDD scenarios, both bonuses, in uat |
-| Every evening at 19 (Europe/Rome) | all BDD scenarios, both bonuses, in dev (report as run artifact; GitHub Pages only for uat) |
+| Every evening at 19 (Europe/Rome) | all BDD scenarios, both bonuses, in dev |
 | Manual: **Actions > test-run > Run workflow** | `test_type: be`, `environment`, then the `BE:` options (`feature` tag, `initiative`, `reward_batch_cleanup`) |
 
 With `feature=all` each bonus runs separately; scenarios without either bonus tag are outside that matrix.
 
 ## 5. Reports
 
-- Allure report of the latest published `uat` run: https://pagopa.github.io/idpay-functional-testing/bdd/
-  (per run: `/bdd/<run-number>/`). It shows the latest run, including tag-filtered runs:
+- Allure report of the latest published `uat` run: `/bdd/` on the GitHub Pages site of the repository
+  (per run: `/bdd/<run-number>/`); `dev` runs are under `/bdd/dev/`, both linked from the BDD section of the docs site. It shows the latest run, including tag-filtered runs:
   check the selected tag in the Actions run before comparing totals.
-- Docs site generated from the features (BE and UX/UI): https://pagopa.github.io/idpay-functional-testing/docs
+- Docs site generated from the features (BE and UX/UI): `/docs/` on GitHub Pages
 - Local runs never update GitHub Pages.
 
 ## 6. How initiatives are selected

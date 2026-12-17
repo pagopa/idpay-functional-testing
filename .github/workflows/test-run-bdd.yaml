@@ -176,10 +176,13 @@ jobs:
 
   publish-bdd-report:
     needs: run-bdd-feature-tests
-    if: ${{ always() && inputs.target_env == 'uat' && github.event_name != 'pull_request' }}
+    if: ${{ always() && github.event_name != 'pull_request' }}
     runs-on: ubuntu-24.04
     env:
       TARGET_ENV: ${{ inputs.target_env }}
+      # uat keeps the historical /bdd/ path; other environments go to /bdd/<env>/.
+      PAGES_DIR: ${{ inputs.target_env == 'uat' && 'bdd' || format('bdd/{0}', inputs.target_env) }}
+      PAGES_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v7.0.1
@@ -204,8 +207,8 @@ jobs:
             "buildOrder": ${{ github.run_number }},
             "buildName": "${{ github.workflow }} #${{ github.run_number }}",
             "buildUrl": "https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}",
-            "reportName": "BDD Report #${{ github.run_number }}",
-            "reportUrl": "https://pagopa.github.io/${{ github.event.repository.name }}/bdd/${{ github.run_number }}/"
+            "reportName": "BDD Report #${{ github.run_number }} (${{ inputs.target_env }})",
+            "reportUrl": "${{ env.PAGES_URL }}/${{ env.PAGES_DIR }}/${{ github.run_number }}/"
           }
           EOF
 
@@ -226,14 +229,14 @@ jobs:
       - name: Install Allure CLI
         if: always()
         run: |
-          npm install -g allure-commandline --no-fund --no-audit
+          npm install -g allure-commandline@2.46.2 --ignore-scripts --no-fund --no-audit
 
       - name: Build BDD test report
         if: always()
         run: |
-          if [ -d gh-pages/bdd/last-history ]; then
+          if [ -d "gh-pages/$PAGES_DIR/last-history" ]; then
             mkdir -p merged-allure-results/history
-            cp -R gh-pages/bdd/last-history/. merged-allure-results/history/
+            cp -R "gh-pages/$PAGES_DIR/last-history/." merged-allure-results/history/
           fi
 
           allure generate merged-allure-results --clean -o allure-report-bdd
@@ -260,7 +263,7 @@ jobs:
           github_token: ${{ github.token }}
           publish_branch: gh-pages
           publish_dir: bdd-publish
-          destination_dir: bdd
+          destination_dir: ${{ env.PAGES_DIR }}
           keep_files: true
 
       - name: Notify test report to Slack when tests fail
@@ -281,4 +284,4 @@ jobs:
                   text: |-
                     • *Environment:* `${{ inputs.target_env }}`
                     • GitHub run: ${{ format('<{0}/{1}/actions/runs/{2}|Open run #{3}>', github.server_url, github.repository, github.run_id, github.run_number) }}
-                    • Allure report: ${{ format('<https://pagopa.github.io/{0}/bdd/{1}/|Open report #{1}>', github.event.repository.name, github.run_number) }}
+                    • Allure report: ${{ format('<{0}/{1}/{2}/|Open report #{2}>', env.PAGES_URL, env.PAGES_DIR, github.run_number) }}

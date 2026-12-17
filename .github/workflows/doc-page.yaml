@@ -10,6 +10,8 @@ permissions:
 jobs:
   deploy:
     runs-on: ubuntu-24.04
+    env:
+      PAGES_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v7.0.1
 
@@ -29,12 +31,16 @@ jobs:
           python3 tools/scenario_parser.py \
             --page-name "PARI Functional Testing" \
             --repo-name ${{ github.event.repository.name }} \
-            --source "BDD tests=be/bdd/features=https://pagopa.github.io/${{ github.event.repository.name }}/bdd" \
-            --source "UX/UI tests=ux-ui/features=https://pagopa.github.io/${{ github.event.repository.name }}/" \
+            --source "BDD tests=be/bdd/features" \
+            --source "UX/UI tests=ux-ui/features" \
             --guide "BDD tests=RDB guide=be/docs/rdb.md" \
             --guide "BDD tests=Family guide=be/docs/family.md" \
             --guide "BDD tests=Merchant payment flow=be/docs/merchant-payment-flow.md" \
             --guide "BDD tests=Reward batch counters=be/docs/reward-batch-counter-tests.md" \
+            --report "BDD tests=UAT=${{ env.PAGES_URL }}/bdd/" \
+            --report "BDD tests=DEV=${{ env.PAGES_URL }}/bdd/dev/" \
+            --report "UX/UI tests=UAT=${{ env.PAGES_URL }}/ux-ui/uat/" \
+            --report "UX/UI tests=DEV=${{ env.PAGES_URL }}/ux-ui/dev/" \
             --out .docs-build
           mkdocs build -f .docs-build/mkdocs.yml
 
@@ -45,4 +51,18 @@ jobs:
           publish_branch: gh-pages
           publish_dir: .docs-build/site
           destination_dir: docs
+          keep_files: true
+
+      # The site root opens the docs, where each test type links its Allure reports.
+      - name: Redirect the site root to the docs
+        run: |
+          mkdir -p pages-root
+          printf '%s\n' '<!DOCTYPE html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=./docs/"><a href="./docs/">PARI Functional Testing</a>' > pages-root/index.html
+
+      - name: Upload the site root
+        uses: peaceiris/actions-gh-pages@4f9cc6602d3f66b9c108549d475ec49e8ef4d45e #v4.0.0
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: pages-root
           keep_files: true
