@@ -1,7 +1,7 @@
 import { Given, Then, When } from '@cucumber/cucumber';
 import { expect } from '@playwright/test';
 
-import { AUTH_DEBUG_DIR, ensureAuthState } from '../helpers/auth-state';
+import { AUTH_DEBUG_DIR, ensureAuthState, keepAuthState } from '../helpers/auth-state';
 import { performOneIdentityLogin } from '../helpers/oneidentity';
 import { buildExpectedAuthenticatedUrlRegex, resolveAuthenticatedEntryUrl } from '../helpers/portal-urls';
 import { browserName, UiWorld, workerId } from '../support/world';
@@ -27,6 +27,7 @@ When('the user logs in to the portal with SPID', { timeout: LOGIN_TIMEOUT_MS }, 
     );
   }
   await performOneIdentityLogin(this.page, uiConfig, AUTH_DEBUG_DIR);
+  await keepAuthState(this.browser, this.context, browserName, workerId);
 });
 
 When('the user opens the reserved area of the portal', async function (this: UiWorld) {

@@ -515,6 +515,28 @@ async function completeSelfcareSteps(
   return ensureActivePage(currentPage, loginUrl);
 }
 
+/**
+ * A second consent click only if the first was ignored. Once clicked the button shows a loader and the
+ * page moves on: clicking again submits the consent twice and OneID restarts the login.
+ */
+async function retryConsentIfIgnored(page: Page, buttonName: string): Promise<void> {
+  if (!buttonName || page.isClosed()) {
+    return;
+  }
+  const button = page.getByRole('button', { name: buttonName }).first();
+  const gone = await button
+    .waitFor({ state: 'hidden', timeout: 5000 })
+    .then(() => true)
+    .catch(() => page.isClosed());
+  if (gone) {
+    return;
+  }
+  const classes = (await button.getAttribute('class', { timeout: 1000 }).catch(() => '')) ?? '';
+  if (!/btn-loading-action|btn-disabled/.test(classes)) {
+    await button.click({ noWaitAfter: true, timeout: 3000 }).catch(() => undefined);
+  }
+}
+
 export async function performOneIdentityLogin(page: Page, config: UiConfig, debugDir: string): Promise<void> {
   let currentPage = page;
   const loginUrl = `${config.baseUrl}${config.loginPath}`;
@@ -618,10 +640,7 @@ export async function performOneIdentityLogin(page: Page, config: UiConfig, debu
     currentPage = await clickRoleButtonUntilVisible(currentPage, config.consentButtonName, loginUrl, deadlineMs, {
       noWaitAfter: true
     });
-    await clickRoleButtonIfVisible(currentPage, config.consentButtonName, {
-      noWaitAfter: true,
-      force: true
-    });
+    await retryConsentIfIgnored(currentPage, config.consentButtonName);
   }
 
   currentPage = await completeSelfcareSteps(currentPage, config, loginUrl, deadlineMs);

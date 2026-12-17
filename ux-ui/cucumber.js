@@ -29,7 +29,7 @@ const defaultProfile = {
   tags: buildTagExpression(),
   // Only one formatter may write to stdout, otherwise the console stays empty.
   format: [
-    'progress',
+    './formatters/behave-summary.js',
     ['allure-cucumberjs/reporter', 'test-results/allure-cucumberjs.log'],
     ...(isCi ? [] : [`html:cucumber-report/${(process.env.UI_TARGET || 'all').trim().toLowerCase()}.html`])
   ],

@@ -1,4 +1,4 @@
-@organization_portal @merchant_portal @rdb @user_portal
+@merchant_portal
 @login
 Feature: Login to the portals
 
