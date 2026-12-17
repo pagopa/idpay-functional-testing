@@ -23,7 +23,8 @@ jobs:
 
       - name: Install dependencies
         run: |
-          pip install --only-binary :all: behave==1.3.3 mkdocs-material==9.8.2 pyyaml==6.0.5
+          pip install --upgrade pip
+          pip install behave mkdocs-material pyyaml
 
       - name: Build Docs
         run: |
