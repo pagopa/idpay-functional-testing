@@ -25,11 +25,13 @@ function scenarioLine(attempt) {
   return (row ?? scenario)?.location.line ?? '?';
 }
 
+/** Drops the stack and the OAuth query of login URLs (client_id, state, nonce). */
 function withoutStack(message = '') {
   return message
     .split('\n')
     .filter((text) => !/^\s+at /.test(text))
     .join('\n')
+    .replace(/(https:\/\/[^\s"?]*oneid\.pagopa\.it\/login)\?[^\s"]*/g, '$1?…')
     .trim();
 }
 

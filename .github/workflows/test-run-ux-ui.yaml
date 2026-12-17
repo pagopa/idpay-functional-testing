@@ -25,27 +25,45 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.resolve.outputs.matrix }}
+    defaults:
+      run:
+        working-directory: ux-ui
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v7.0.1
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: ux-ui/.nvmrc
+          cache: npm
+          cache-dependency-path: ux-ui/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      # Only portals with at least one scenario for their tag (and the tags input) get a job.
       - name: Resolve UI targets matrix
         id: resolve
+        env:
+          UI_TARGET_INPUT: ${{ inputs.ui_target }}
+          UI_TAGS: ${{ inputs.tags }}
         run: |
-          TARGET=$(echo "${{ inputs.ui_target }}" | tr '[:upper:]' '[:lower:]')
+          TARGET=$(echo "$UI_TARGET_INPUT" | tr '[:upper:]' '[:lower:]')
           case "$TARGET" in
-            all)
-              MATRIX='["welfare_enti","welfare_esercenti","rdb","pari_utente"]'
-              ;;
-            welfare_enti|welfare_esercenti|rdb|pari_utente)
-              MATRIX="[\"$TARGET\"]"
-              ;;
+            all|welfare_enti|welfare_esercenti|rdb|pari_utente) ;;
             *)
-              echo "::error::Unsupported ui_target '${{ inputs.ui_target }}'. Allowed values: all, welfare_enti, welfare_esercenti, rdb, pari_utente"
+              echo "::error::Unsupported ui_target '$UI_TARGET_INPUT'. Allowed values: all, welfare_enti, welfare_esercenti, rdb, pari_utente"
               exit 1
               ;;
           esac
+          MATRIX=$(npx tsx scripts/list-targets.ts "$TARGET")
+          echo "Portals with scenarios: $MATRIX"
           echo "matrix=$MATRIX" >> "$GITHUB_OUTPUT"
 
   run-ux-ui-tests:
     needs: resolve-ux-ui-targets
+    if: ${{ needs.resolve-ux-ui-targets.outputs.matrix != '[]' }}
     permissions:
       id-token: write
       contents: read
@@ -145,7 +163,7 @@ jobs:
 
   collect-ux-ui-results:
     needs: run-ux-ui-tests
-    if: always()
+    if: ${{ always() && needs.run-ux-ui-tests.result != 'skipped' }}
     runs-on: ubuntu-latest
     steps:
       - name: Download per-target UX/UI artifacts
@@ -165,7 +183,7 @@ jobs:
 
   publish-ux-ui-report:
     needs: collect-ux-ui-results
-    if: ${{ always() && github.ref == 'refs/heads/main' }}
+    if: ${{ always() && needs.collect-ux-ui-results.result == 'success' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write

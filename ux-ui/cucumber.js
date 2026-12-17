@@ -37,18 +37,12 @@ const defaultProfile = {
     resultsDir: 'allure-results-ux-ui',
     snippetInterface: 'async-await'
   },
-  parallel: isCi ? 2 : 1,
-  retry: isCi ? 2 : 0,
+  // One scenario at a time: parallel logins of the same test user close each other's session.
+  parallel: 1,
+  retry: isCi ? 1 : 0,
   strict: true
 };
 
 module.exports = {
-  default: defaultProfile,
-  demo: {
-    ...defaultProfile,
-    tags: `${buildTagExpression()} and @demo`,
-    worldParameters: { video: 'on' },
-    parallel: 1,
-    retry: 0
-  }
+  default: defaultProfile
 };

@@ -33,7 +33,7 @@ npx playwright install chromium
 npm run ux-ui:run
 ```
 
-Details, credentials and the demo with video: [ux-ui/README.md](ux-ui/README.md).
+Details and credentials: [ux-ui/README.md](ux-ui/README.md).
 
 ## When tests run in CI
 

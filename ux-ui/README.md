@@ -35,7 +35,6 @@ and the masked test user of each run.
 ```bash
 npm run ux-ui:dry-run   # checks that every step is defined, no browser
 npm run ux-ui:run       # every portal in ui_targets of the environment, one after the other
-npm run ux-ui:demo      # only @demo scenarios, with video
 ```
 
 `UI_TARGET` limits the run to one portal (`welfare_enti`, `welfare_esercenti`, `rdb`,
@@ -57,15 +56,15 @@ UI_TARGET=welfare_esercenti PARI_TARGET_ENV=dev npm run ux-ui:run
 UI_TAGS='@login' npm run ux-ui:run
 ```
 
-| Variable                           | Meaning                                                                |
-| ---------------------------------- | ---------------------------------------------------------------------- |
-| `UI_TARGET`                        | one portal only                                                        |
-| `PARI_TARGET_ENV`                  | `dev` or `uat`, instead of `TARGET_ENV` in `conf/settings.yaml`        |
-| `UI_INSTITUTION_NAME`              | institution to choose after login (merchant portal)                    |
-| `UI_TAGS`                          | extra Cucumber tag expression, e.g. `@login` or `@login and not @demo` |
-| `HEADED=1`                         | shows the browser                                                      |
-| `UI_VIDEO`                         | `on` or `retain-on-failure` records videos                             |
-| `UI_BROWSER`, `UI_BROWSER_CHANNEL` | `firefox` or `webkit`; `chrome` uses the installed Chrome              |
+| Variable                           | Meaning                                                         |
+| ---------------------------------- | --------------------------------------------------------------- |
+| `UI_TARGET`                        | one portal only                                                 |
+| `PARI_TARGET_ENV`                  | `dev` or `uat`, instead of `TARGET_ENV` in `conf/settings.yaml` |
+| `UI_INSTITUTION_NAME`              | institution to choose after login (merchant portal)             |
+| `UI_TAGS`                          | extra Cucumber tag expression, e.g. `@login`                    |
+| `HEADED=1`                         | shows the browser                                               |
+| `UI_VIDEO`                         | `on` or `retain-on-failure` records videos                      |
+| `UI_BROWSER`, `UI_BROWSER_CHANNEL` | `firefox` or `webkit`; `chrome` uses the installed Chrome       |
 
 Reports:
 

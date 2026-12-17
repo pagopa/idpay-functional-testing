@@ -1,7 +1,7 @@
 /**
  * Runs Cucumber once per portal: UI_TARGET if it names one portal, otherwise every portal
  * in ui_targets of the secrets file (environment from conf/settings.yaml or PARI_TARGET_ENV).
- * Extra arguments go to cucumber-js, e.g. `--profile demo`.
+ * Extra arguments go to cucumber-js, e.g. `--dry-run`.
  */
 import { spawnSync } from 'child_process';
 import * as dotenv from 'dotenv';

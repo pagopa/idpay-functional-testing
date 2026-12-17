@@ -2,7 +2,6 @@
 @login
 Feature: Login to the portals
 
-  @demo
   Scenario: A user logs in to the portal with SPID and lands on the reserved area
     When the user logs in to the portal with SPID
     Then the user sees the reserved area of the portal
