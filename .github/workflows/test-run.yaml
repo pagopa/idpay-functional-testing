@@ -11,7 +11,14 @@ on:
     types: [checks_requested]
     branches: [main]
   schedule:
+    # 6:00 all BE and UX/UI tests in uat;
+    # 18:00 UX/UI tests in dev (dev portals are up 8-19);
+    # 19:00 BE tests in dev.
     - cron: '0 6 * * *'
+      timezone: 'Europe/Rome'
+    - cron: '0 18 * * *'
+      timezone: 'Europe/Rome'
+    - cron: '0 19 * * *'
       timezone: 'Europe/Rome'
   workflow_dispatch:
     inputs:
@@ -89,26 +96,26 @@ on:
         type: string
 
 # pull_request: no tests (jobs are skipped); merge_group: all BE tests;
-# schedule: all BE and UX/UI tests; workflow_dispatch: what is chosen in "Run workflow".
+# schedule: all BE and UX/UI tests in uat, UX/UI (18:00) and BE (19:00) in dev; workflow_dispatch: what is chosen in "Run workflow".
 jobs:
   run-bdd:
-    if: ${{ github.event_name != 'workflow_dispatch' || inputs.test_type == 'be' || inputs.test_type == 'all' }}
+    if: ${{ (github.event_name != 'workflow_dispatch' && github.event.schedule != '0 18 * * *') || inputs.test_type == 'be' || inputs.test_type == 'all' }}
     uses: ./.github/workflows/test-run-bdd.yaml
     with:
-      target_env: ${{ github.event_name == 'workflow_dispatch' && inputs.environment || 'uat' }}
+      target_env: ${{ github.event_name == 'workflow_dispatch' && inputs.environment || github.event.schedule == '0 19 * * *' && 'dev' || 'uat' }}
       feature_tag: ${{ github.event_name == 'workflow_dispatch' && inputs.feature || 'all' }}
       initiative: ${{ github.event_name == 'workflow_dispatch' && inputs.initiative || 'all' }}
       reward_batch_cleanup: ${{ github.event_name != 'workflow_dispatch' || inputs.reward_batch_cleanup }}
     secrets: inherit
 
   run-ux-ui:
-    if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && (inputs.test_type == 'ux-ui' || inputs.test_type == 'all')) }}
+    if: ${{ (github.event_name == 'schedule' && github.event.schedule != '0 19 * * *') || (github.event_name == 'workflow_dispatch' && (inputs.test_type == 'ux-ui' || inputs.test_type == 'all')) }}
     permissions:
       id-token: write
       contents: write
     uses: ./.github/workflows/test-run-ux-ui.yaml
     with:
-      target_env: ${{ github.event_name == 'workflow_dispatch' && inputs.environment || 'uat' }}
+      target_env: ${{ github.event_name == 'workflow_dispatch' && inputs.environment || github.event.schedule == '0 18 * * *' && 'dev' || 'uat' }}
       ui_target: ${{ github.event_name == 'workflow_dispatch' && inputs.ui_target || 'all' }}
       tags: ${{ github.event_name == 'workflow_dispatch' && inputs.ux_ui_tags || '' }}
     secrets: inherit

@@ -109,10 +109,10 @@ To record the steps of a new flow:
 | When                                          | What runs                                                                                      |
 | --------------------------------------------- | ---------------------------------------------------------------------------------------------- |
 | Pull request                                  | lint, type check and dry-run (`.github/workflows/checks.yaml`)                                 |
-| Every morning at 6 (Europe/Rome)              | all scenarios, all portals                                                                     |
+| Every day (Europe/Rome)                       | all scenarios, all portals: at 6:00 in uat, at 18:00 in dev                                    |
 | Manual: **Actions > test-run > Run workflow** | `test_type: ux-ui` or `all`, `environment`, then the `UX/UI:` options (portal, tag expression) |
 
 The workflow `.github/workflows/test-run-ux-ui.yaml` reads URL and credentials from the Key Vault
 secret, runs the scenarios of each portal and uploads the Allure results as artifact
 `ux-ui-test-results`. Runs from `main` publish the Allure report on GitHub Pages under
-`/reports/<run_id>/`.
+`/reports/<run_id>/`; the report name and the history index show the environment.

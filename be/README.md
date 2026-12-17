@@ -84,7 +84,8 @@ Workflows: `.github/workflows/test-run.yaml` (entry point) calls `test-run-bdd.y
 |---|---|
 | Pull request | no remote tests; `checks.yaml` verifies that `requirements.txt` matches the Pipfile |
 | Merge queue (approved PR) | all BDD scenarios, as in the morning run |
-| Every morning at 6 (Europe/Rome) | all BDD scenarios, both bonuses |
+| Every morning at 6 (Europe/Rome) | all BDD scenarios, both bonuses, in uat |
+| Every evening at 19 (Europe/Rome) | all BDD scenarios, both bonuses, in dev (report as run artifact; GitHub Pages only for uat) |
 | Manual: **Actions > test-run > Run workflow** | `test_type: be`, `environment`, then the `BE:` options (`feature` tag, `initiative`, `reward_batch_cleanup`) |
 
 With `feature=all` each bonus runs separately; scenarios without either bonus tag are outside that matrix.

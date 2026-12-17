@@ -207,8 +207,10 @@ jobs:
             echo "No Cucumber UX/UI results to report"
             exit 0
           fi
+          echo "TARGET_ENV=${{ inputs.target_env }}" > ./merged-allure-results-ux-ui/environment.properties
           npm install -g allure-commandline@2.46.2 --ignore-scripts --no-fund --no-audit
-          allure generate ./merged-allure-results-ux-ui --clean -o ./allure-report-ux-ui
+          allure generate ./merged-allure-results-ux-ui --clean -o ./allure-report-ux-ui \
+            --report-name "UX/UI tests - ${{ inputs.target_env }}"
           python3 be/util/sanitize-allure-results.py ./allure-report-ux-ui
 
       - name: Copy the Allure report into the published pages
@@ -217,6 +219,7 @@ jobs:
           if [ -d ./allure-report-ux-ui ]; then
             mkdir -p ./public/reports
             cp -r ./allure-report-ux-ui "./public/reports/${{ github.run_id }}"
+            echo "${{ inputs.target_env }}" > "./public/reports/${{ github.run_id }}/target_env.txt"
             echo "UX/UI report: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/reports/${{ github.run_id }}/"
           fi
 
@@ -239,7 +242,9 @@ jobs:
           cd ./public/reports
           REPORT_LIST=""
           for d in $(find . -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | grep -E '^[0-9]+$' | sort -nr); do
-            REPORT_LIST="${REPORT_LIST}<li><a href='./reports/${d}/'>Report Run #${d}</a></li>"
+            ENV_LABEL=""
+            [ -f "./${d}/target_env.txt" ] && ENV_LABEL=" ($(tr -cd 'a-z' < "./${d}/target_env.txt"))"
+            REPORT_LIST="${REPORT_LIST}<li><a href='./reports/${d}/'>Report Run #${d}${ENV_LABEL}</a></li>"
           done
           cd ../..
 

@@ -43,7 +43,9 @@ Details, credentials and the demo with video: [ux-ui/README.md](ux-ui/README.md)
 |---|---|---|
 | Pull request | `requirements.txt` check (no remote tests) | lint, type check, Cucumber dry-run (no remote tests) |
 | Merge queue (approved PR) | all | nothing |
-| Every morning at 6 (Europe/Rome) | all | all portals |
+| Every morning at 6 (Europe/Rome) | all (uat) | all portals (uat) |
+| Every evening at 18 (Europe/Rome) | nothing | all portals (dev) |
+| Every evening at 19 (Europe/Rome) | all (dev) | nothing |
 | Manual: **Actions > test-run > Run workflow** | `test_type: be` or `all`, then the `BE:` options | `test_type: ux-ui` or `all`, then the `UX/UI:` options |
 
 ## Shared
