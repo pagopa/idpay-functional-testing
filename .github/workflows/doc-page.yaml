@@ -24,7 +24,7 @@ jobs:
       - name: Install dependencies
         run: |
           pip install --upgrade pip
-          pip install behave mkdocs-material pyyaml
+          pip install behave mkdocs-material
 
       - name: Build Docs
         run: |
