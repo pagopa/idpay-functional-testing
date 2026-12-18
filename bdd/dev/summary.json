@@ -1,1 +1,1 @@
-{"name":"BDD Report #458 (dev)","stats":{"failed":1,"broken":0,"skipped":0,"passed":21,"unknown":0,"total":22},"status":"failed","duration":331455,"createdAt":1797515149170,"plugin":"Allure2","meta":{"reportId":"2d7fcbce-fa44-4911-b094-bb1c678a95cc","singleFile":false}}
+{"name":"BDD Report #464 (dev)","stats":{"failed":140,"broken":0,"skipped":0,"passed":155,"unknown":0,"total":295},"status":"failed","duration":1572390,"createdAt":1797618643092,"plugin":"Allure2","meta":{"reportId":"6c3dc07d-7902-4e5b-a943-2b1cd87d39a1","singleFile":false}}
