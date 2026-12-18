@@ -13,12 +13,17 @@ on:
       ui_target:
         type: string
         required: true
-        description: 'UI target to test (all, welfare_enti, welfare_esercenti, rdb, pari_utente)'
+        description: 'UI target to test (all, organization_portal, merchant_portal, merchant_point_of_sale_portal, product_portal, user_portal)'
       tags:
         type: string
         required: false
         default: ''
         description: 'Extra Cucumber tag expression for the Gherkin UX/UI scenarios, e.g. @login'
+      ui_user:
+        type: string
+        required: false
+        default: ''
+        description: 'User of ui_targets.<portal>.users to log in with (empty = first user of the portal)'
 
 jobs:
   resolve-ux-ui-targets:
@@ -51,9 +56,9 @@ jobs:
         run: |
           TARGET=$(echo "$UI_TARGET_INPUT" | tr '[:upper:]' '[:lower:]')
           case "$TARGET" in
-            all|welfare_enti|welfare_esercenti|rdb|pari_utente) ;;
+            all|organization_portal|merchant_portal|merchant_point_of_sale_portal|product_portal|user_portal) ;;
             *)
-              echo "::error::Unsupported ui_target '$UI_TARGET_INPUT'. Allowed values: all, welfare_enti, welfare_esercenti, rdb, pari_utente"
+              echo "::error::Unsupported ui_target '$UI_TARGET_INPUT'. Allowed values: all, organization_portal, merchant_portal, merchant_point_of_sale_portal, product_portal, user_portal"
               exit 1
               ;;
           esac
@@ -83,6 +88,7 @@ jobs:
       PARI_TARGET_ENV: ${{ inputs.target_env }}
       UI_TARGET: ${{ matrix.target }}
       UI_TAGS: ${{ inputs.tags }}
+      UI_USER: ${{ inputs.ui_user }}
       KEYVAULT_NAME: ${{ secrets.KEYVAULT_NAME }}
       SECRET_NAME: ${{ secrets.SECRET_NAME }}
 
@@ -107,29 +113,29 @@ jobs:
       - name: Retrieve Key Vault secret as JSON file
         run: |
           echo "Fetching secret from Key Vault..."
-
+ 
           mkdir -p "$GITHUB_WORKSPACE/secrets"
-
+ 
           az keyvault secret show \
             --name "$SECRET_NAME" \
             --vault-name "$KEYVAULT_NAME" \
             --query 'value' -o json | jq -r '.' > "$GITHUB_WORKSPACE/secrets/pari-feature-secrets.json"
-
+ 
           if [ ${PIPESTATUS[0]} -ne 0 ]; then
             echo "::error::Failed to fetch secret from Key Vault"
             exit 1
           fi
-
+ 
           if [ ! -s "$GITHUB_WORKSPACE/secrets/pari-feature-secrets.json" ]; then
             echo "::error::Secret file is empty"
             exit 1
           fi
-
+ 
           if ! jq empty "$GITHUB_WORKSPACE/secrets/pari-feature-secrets.json" 2>/dev/null; then
             echo "::error::Invalid JSON format in secrets file"
             exit 1
           fi
-
+ 
           echo "PARI_SECRET_PATH=$GITHUB_WORKSPACE/secrets/pari-feature-secrets.json" >> "$GITHUB_ENV"
 
       - name: Install dependencies

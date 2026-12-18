@@ -10,10 +10,13 @@ on:
   merge_group:
     types: [checks_requested]
     branches: [main]
+  # Each cron runs a different set of tests: the jobs below read the cron that fired
+  # from github.event.schedule.
+  #   cron          tests          environment
+  #   '0 6 * * *'   BE + UX/UI     uat
+  #   '0 18 * * *'  UX/UI only     dev  (dev portals are up 8-19)
+  #   '0 19 * * *'  BE only        dev
   schedule:
-    # 6:00 all BE and UX/UI tests in uat;
-    # 18:00 UX/UI tests in dev (dev portals are up 8-19);
-    # 19:00 BE tests in dev.
     - cron: '0 6 * * *'
       timezone: 'Europe/Rome'
     - cron: '0 18 * * *'
@@ -84,10 +87,11 @@ on:
         type: choice
         options:
           - all
-          - welfare_enti
-          - welfare_esercenti
-          - rdb
-          - pari_utente
+          - organization_portal
+          - merchant_portal
+          - merchant_point_of_sale_portal
+          - product_portal
+          - user_portal
 
       ux_ui_tags:
         description: 'UX/UI: extra Cucumber tag expression, e.g. @login (empty = all)'
@@ -95,9 +99,16 @@ on:
         default: ''
         type: string
 
-# pull_request: no tests (jobs are skipped); merge_group: all BE tests;
-# schedule: all BE and UX/UI tests in uat, UX/UI (18:00) and BE (19:00) in dev; workflow_dispatch: what is chosen in "Run workflow".
+      ux_ui_user:
+        description: 'UX/UI: user of the portal in the secrets, e.g. invitalia_l2 (empty = first one; use with one portal)'
+        required: false
+        default: ''
+        type: string
+
+# pull_request: no tests (jobs are skipped); merge_group: all BE tests in uat;
+# schedule: see the table above; workflow_dispatch: what is chosen in "Run workflow".
 jobs:
+  # BE: every event except the 18:00 cron (UX/UI only); dev at 19:00, otherwise uat.
   run-bdd:
     if: ${{ (github.event_name != 'workflow_dispatch' && github.event.schedule != '0 18 * * *') || inputs.test_type == 'be' || inputs.test_type == 'all' }}
     uses: ./.github/workflows/test-run-bdd.yaml
@@ -108,6 +119,7 @@ jobs:
       reward_batch_cleanup: ${{ github.event_name != 'workflow_dispatch' || inputs.reward_batch_cleanup }}
     secrets: inherit
 
+  # UX/UI: 6:00 and 18:00 crons only (not 19:00, BE only); dev at 18:00, otherwise uat.
   run-ux-ui:
     if: ${{ (github.event_name == 'schedule' && github.event.schedule != '0 19 * * *') || (github.event_name == 'workflow_dispatch' && (inputs.test_type == 'ux-ui' || inputs.test_type == 'all')) }}
     permissions:
@@ -118,4 +130,5 @@ jobs:
       target_env: ${{ github.event_name == 'workflow_dispatch' && inputs.environment || github.event.schedule == '0 18 * * *' && 'dev' || 'uat' }}
       ui_target: ${{ github.event_name == 'workflow_dispatch' && inputs.ui_target || 'all' }}
       tags: ${{ github.event_name == 'workflow_dispatch' && inputs.ux_ui_tags || '' }}
+      ui_user: ${{ github.event_name == 'workflow_dispatch' && inputs.ux_ui_user || '' }}
     secrets: inherit

@@ -24,13 +24,23 @@ export type UiConfig = {
   enableGenericLoginFallbacks: boolean;
 };
 
+/** One user of a portal: users.<name> in ui_targets.<portal>. */
+type UiUserSecrets = {
+  username?: string;
+  password?: string;
+  /** Institution (merchant, producer) to choose on Selfcare. */
+  name?: string;
+  role?: string;
+};
+
 type UiTargetSecrets = {
   base_url?: string;
   login_path?: string;
   post_login_path?: string;
   post_login_url?: string;
-  username?: string;
-  password?: string;
+  users?: Record<string, UiUserSecrets>;
+  /** user_portal: initiative -> portal URL of that initiative. */
+  initiatives?: Record<string, string>;
   login_button_testid?: string;
   login_button_name?: string;
   spid_button_testid?: string;
@@ -40,7 +50,6 @@ type UiTargetSecrets = {
   submit_button_name?: string;
   consent_button_name?: string;
   cookie_button_name?: string;
-  institution_name?: string;
   product_button_name?: string;
   dismiss_button_name?: string;
   enable_generic_login_fallbacks?: string | boolean;
@@ -51,7 +60,6 @@ type UiTargetDefaults = {
   postLoginPath?: string;
   postLoginUrl?: string;
   loginButtonName?: string;
-  institutionName?: string;
   productButtonName?: string;
   dismissButtonName?: string;
   /** Login ends on the portal (base URL) instead of the Selfcare dashboard. */
@@ -111,6 +119,45 @@ export function listSecretTargets(): string[] {
 /** Where the portal values came from, shown when URL or credentials are missing. */
 let secretStatus = '';
 
+/** UI_USER if set, otherwise the first user of the portal. */
+function selectUser(target: UiTargetSecrets | null): UiUserSecrets | null {
+  if (!target) {
+    return null;
+  }
+  const users = new Map(Object.entries(target.users ?? {}));
+  const requested = (process.env.UI_USER ?? '').trim();
+  if (requested) {
+    const user = users.get(requested);
+    if (!user) {
+      throw new Error(
+        `Missing user '${requested}' in ui_targets.${uiTargetName}.users. Available: ${[...users.keys()].join(', ')}`
+      );
+    }
+    secretStatus += `, user '${requested}'`;
+    return user;
+  }
+  const [first] = users.entries();
+  if (first) {
+    secretStatus += `, user '${first[0]}' (first one; UI_USER chooses another)`;
+    return first[1];
+  }
+  return null;
+}
+
+/** user_portal has no base_url: the portal of the initiative (UI_INITIATIVE, otherwise the first one). */
+function initiativeUrl(target: UiTargetSecrets | null): string | undefined {
+  const initiatives = target?.initiatives ?? {};
+  const requested = (process.env.UI_INITIATIVE ?? '').trim();
+  if (requested && !(requested in initiatives)) {
+    throw new Error(
+      `Missing initiative '${requested}' in ui_targets.${uiTargetName}.initiatives. ` +
+        `Available: ${Object.keys(initiatives).join(', ')}`
+    );
+  }
+  const name = requested || Object.keys(initiatives)[0];
+  return name ? initiatives[name] : undefined;
+}
+
 function readUiTargetFromSecretFile(): UiTargetSecrets | null {
   const explicitSecretPath = Boolean(process.env.PARI_SECRET_PATH);
   const secretPath = secretFilePath();
@@ -156,27 +203,23 @@ function readUiTargetFromSecretFile(): UiTargetSecrets | null {
 
 const uiTargetName = normalizeUiTargetName(process.env.UI_TARGET ?? '');
 
-// UX/UI settings that are not secret.
-const uxUiSettings = parse(fs.readFileSync(path.join(__dirname, '..', 'settings.yaml'), 'utf8')) as {
-  MERCHANT_INSTITUTION_NAME?: string;
-};
 const uiTargetConfig = readUiTargetFromSecretFile();
+const uiUser = selectUser(uiTargetConfig);
 
 const UI_TARGET_DEFAULTS: Record<string, UiTargetDefaults> = {
-  welfare_enti: {
+  organization_portal: {
     loginPath: '/accesso'
   },
-  welfare_esercenti: {
+  merchant_portal: {
     loginPath: '',
-    institutionName: uxUiSettings.MERCHANT_INSTITUTION_NAME,
     productButtonName: 'Accedi alla piattaforma del',
     dismissButtonName: 'Chiudi',
     landsOnPortal: true
   },
-  rdb: {
+  product_portal: {
     loginPath: ''
   },
-  pari_utente: {
+  user_portal: {
     loginPath: '',
     loginButtonName: 'Continua sul sito',
     postLoginPath: '/dashboard'
@@ -192,7 +235,8 @@ const DEFAULT_IDP_BUTTON_TESTID = 'idp-button-https://idp.uat.oneid.pagopa.it';
 
 const targetDefaults = getUiTargetDefaults(uiTargetName);
 
-const baseUrl = uiTargetConfig?.base_url ?? process.env.UI_BASE_URL ?? process.env.BASE_URL ?? '';
+const baseUrl =
+  uiTargetConfig?.base_url ?? initiativeUrl(uiTargetConfig) ?? process.env.UI_BASE_URL ?? process.env.BASE_URL ?? '';
 
 export const uiConfig: UiConfig = {
   baseUrl,
@@ -204,8 +248,8 @@ export const uiConfig: UiConfig = {
     process.env.UI_POST_LOGIN_URL ??
     targetDefaults.postLoginUrl ??
     (targetDefaults.landsOnPortal ? baseUrl : ''),
-  username: uiTargetConfig?.username ?? process.env.USER_USERNAME ?? '',
-  password: uiTargetConfig?.password ?? process.env.USER_PASSWORD ?? '',
+  username: uiUser?.username ?? process.env.USER_USERNAME ?? '',
+  password: uiUser?.password ?? process.env.USER_PASSWORD ?? '',
   loginButtonTestId: uiTargetConfig?.login_button_testid ?? process.env.UI_LOGIN_BUTTON_TESTID ?? '',
   loginButtonName:
     uiTargetConfig?.login_button_name ?? process.env.UI_LOGIN_BUTTON_NAME ?? targetDefaults.loginButtonName ?? '',
@@ -216,8 +260,7 @@ export const uiConfig: UiConfig = {
   submitButtonName: uiTargetConfig?.submit_button_name ?? process.env.UI_SUBMIT_BUTTON_NAME ?? 'Accedi',
   consentButtonName: uiTargetConfig?.consent_button_name ?? process.env.UI_CONSENT_BUTTON_NAME ?? 'Do il consenso',
   cookieButtonName: uiTargetConfig?.cookie_button_name ?? process.env.UI_COOKIE_BUTTON_NAME ?? 'Accetta tutti',
-  institutionName:
-    uiTargetConfig?.institution_name ?? process.env.UI_INSTITUTION_NAME ?? targetDefaults.institutionName ?? '',
+  institutionName: process.env.UI_INSTITUTION_NAME ?? uiUser?.name ?? '',
   productButtonName:
     uiTargetConfig?.product_button_name ?? process.env.UI_PRODUCT_BUTTON_NAME ?? targetDefaults.productButtonName ?? '',
   dismissButtonName:
@@ -242,10 +285,10 @@ export function missingAuthEnv(): string[] {
     missing.push('ui_targets.<target>.base_url (or UI_BASE_URL/BASE_URL)');
   }
   if (!uiConfig.username) {
-    missing.push('ui_targets.<target>.username (or USER_USERNAME)');
+    missing.push('ui_targets.<target>.users.<user>.username (or USER_USERNAME)');
   }
   if (!uiConfig.password) {
-    missing.push('ui_targets.<target>.password (or USER_PASSWORD)');
+    missing.push('ui_targets.<target>.users.<user>.password (or USER_PASSWORD)');
   }
   if (missing.length && secretStatus) {
     missing.push(`(${secretStatus})`);
