@@ -1,0 +1,320 @@
+# BDD settings; SECRET_PATH and TARGET_ENV are in conf/settings.yaml at the repository root.
+RDB_EMAIL_TEST_RECIPIENT: "rdb-functional-test@example.com"
+RDB_EMAIL_PORTAL_URLS:
+  dev: "https://rdb.dev.cstar.pagopa.it/registro-dei-beni"
+  uat: "https://rdb.uat.cstar.pagopa.it/registro-dei-beni"
+API_KEY_HEADER: "Ocp-Apim-Subscription-Key"
+default_timeout: 5000
+long_timeout: 60000
+iso_date_format: '%Y-%m-%dT%H:%M:%S.000%z'
+KEEP_INITIATIVES_AFTER_TEST: false
+KEEP_INITIATIVES_AFTER_FAILED_TEST: false
+REWARD_BATCH_CLEANUP: true
+INITIATIVE_STARTUP_TIME_SECONDS: 120
+IDPAY:
+  domain: "/idpay-itn"
+  merchant_test_token_issuer: "https://api-io.dev.cstar.pagopa.it"
+  endpoints:
+    ecommerce:
+      path: "/merchant-ecommerce"
+      merchant_portal: "/merchant/portal"
+      barcode: "/transactions/bar-code"
+      authorize: "/authorize"
+      capture: "/capture"
+      invoice: "/invoice"
+      reversal: "/reversal"
+    onboarding:
+      path: "/onboarding"
+      status: '/status'
+    wallet:
+      path: '/wallet'
+      unsubscribe: '/unsubscribe'
+      statuses:
+        not_refundable: 'NOT_REFUNDABLE'
+        not_refundable_only_instrument: 'NOT_REFUNDABLE_ONLY_INSTRUMENT'
+        not_refundable_only_iban: 'NOT_REFUNDABLE_ONLY_IBAN'
+        refundable: 'REFUNDABLE'
+        unsubscribed: 'UNSUBSCRIBED'
+        suspended: 'SUSPENDED'
+        readmitted: 'READMITTED'
+    timeline:
+      path: '/timeline'
+      operations:
+        onboarding: 'ONBOARDING'
+        add_iban: 'ADD_IBAN'
+        add_instrument: 'ADD_INSTRUMENT'
+        delete_instrument: 'DELETE_INSTRUMENT'
+        transaction: 'TRANSACTION'
+        reversal: 'REVERSAL'
+        suspended: 'SUSPENDED'
+        readmitted: 'READMITTED'
+        unsubscribed: 'UNSUBSCRIBED'
+        rejected_add_instrument: 'REJECTED_ADD_INSTRUMENT'
+        rejected_delete_instrument: 'REJECTED_DELETE_INSTRUMENT'
+    statistics:
+      path: '/idpayinitiativestatistics/idpay'
+    payment:
+      path: '/payment'
+      internal_path: '/idpaypayment/idpay'
+      transaction_end_date_test_support: '/internal/test-support/transactions/{transaction_id}/end-date'
+      expired_transactions_update_status: '/transactions/expired/initiatives/{initiative_id}/update-status'
+      bar_code:
+        path: '/bar-code'
+    transactions:
+      path: '/idpaytransactions'
+      merchant: '/merchant'
+      portal: '/portal/initiatives'
+      processed: '/transactions/processed'
+      reward_batch_eligibility: '/reward-batch/eligibility'
+      reward_batch:
+        path: '/reward-batches'
+        approved: '/approved'
+        validated: '/validated'
+        transactions:
+          approved: '/transactions/approved'
+          rejected: '/transactions/rejected'
+          suspended: '/transactions/suspended'
+          postpone: '/transactions/{transaction_id}/postpone'
+      reward_batches: '/idpay/merchant/portal/initiatives'
+      reward_batch_test_support: '/idpay/internal/test-support/initiatives'
+    merchant:
+      path: '/merchant'
+      internal_path: '/idpaymerchant/idpay'
+    mock:
+      internal_path: '/idpaymock/idpay'
+      isee: '/mock/isee'
+      family: '/mock/family'
+      pdnd: '/mock/pdnd'
+    initiatives:
+      portal: '/idpayportalwelfarebackendinitiative'
+    mcshared_data_vault:
+      internal_path: '/mcshareddatavault/tokens'
+      detokenize: '/pii'
+    asset_register:
+      internal_path: "/register"
+      backend_path: "/idpayassetregisterbackend/idpay/register"
+      token_test: "/token/test"
+      initiatives: "/initiatives"
+      producers: "/producers"
+      email: "/email"
+      notify_path: "/email-notification/notify"
+      products:
+        path: "/products"
+        update_status:
+          approved: "/products/update-status/approved"
+          wait_approved: "/products/update-status/wait-approved"
+          supervised: "/products/update-status/supervised"
+          rejected: "/products/update-status/rejected"
+          restored: "/products/update-status/restored"
+      product_files:
+        path: "/product-files"
+        verify: "/product-files/verify"
+        report: "/product-files/{}/report"
+        batch_list: "/product-files/batch-list"
+      institutions:
+        by_id: "/institutions/{}"
+      clean:
+        products: "/clean/products"
+        products_file: "/clean/products-file"
+        products_file_report: "/clean/products-file/report"
+        products_file_formal: "/clean/products-file/formal"
+      authorization:
+        path: "/permissions"
+      consent:
+        path: "/consent"
+  acquirer_id: 'PAGOPA'
+SHARED:
+  domain: "/shared"
+  endpoints:
+    mock_io:
+      login: "/mock-io/login"
+initiatives:
+  bonus_elettrodomestici:
+    it: 'bonus_elettrodomestici'
+    cashback_percentage: 30
+    budget_per_citizen: 200
+    fruition_start: '2023-03-13T00:00:00.000+01:00'
+    fruition_end: '2099-03-13T22:59:59.000Z'
+    creation_payloads:
+      general:
+        beneficiaryType: 'NF'
+        beneficiaryKnown: false
+        rankingEnabled: false
+        budget: 4800000000
+        beneficiaryBudget: 200
+        startDate: 'future'
+        endDate: 'future_tomorrow'
+        descriptionMap:
+          it: '123123213123123'
+      beneficiary:
+        automatedCriteria: [ ]
+        selfDeclarationCriteria:
+          - _type: 'MULTI_CONSENT'
+          - description: 'Hai un ISEE 2025 in corso di validità?'
+          - value: 1
+          - code: '1'
+          - _type: 'boolean'
+            description: 'Dichiaro che userò il bonus per l’acquisto di un elettrodomestico di classe energetica superiore destinato a sostituire un altro della stessa tipologia'
+            value: true
+            code: '1'
+      reward:
+        initiativeRewardType: 'DISCOUNT'
+        rewardRule:
+          _type: 'rewardValue'
+          rewardValue: 30
+          rewardValueType: 'PERCENTAGE'
+        trxRule: { }
+      refund:
+        timeParameter:
+          timeType: 'DAILY'
+  bonus_decoder:
+    it: 'bonus_decoder'
+    cashback_percentage: 70
+    budget_per_citizen: 70
+    fruition_start: '2026-05-27T00:00:00.000+02:00'
+    fruition_end: '2027-08-31T23:59:59.999+02:00'
+    creation_payloads:
+      general:
+        beneficiaryType: 'NF'
+        familyUnitComposition: 'ANPR'
+        beneficiaryKnown: false
+        rankingEnabled: false
+        budget: 3000000000
+        beneficiaryBudgetFixed: 70
+        startDate: '2026-05-27'
+        endDate: '2027-08-31'
+        descriptionMap:
+          it: 'Test - Bonus Decoder'
+      beneficiary:
+        automatedCriteria: [ ]
+        selfDeclarationCriteria:
+          - _type: 'INFORMATIVE'
+            code: 'ADE'
+            description: 'Canone TV'
+            organization: 'Agenzia delle Entrate'
+            value: 'Descrizione estesa del requisito informativo'
+          - _type: 'INFORMATIVE'
+            code: 'ANPR'
+            description: 'Famiglia anagrafica Test'
+            organization: 'Anagrafe Nazionale della Popolazione Residente'
+            value: 'Descrizione estesa del requisito informativo'
+      reward:
+        initiativeRewardType: 'DISCOUNT'
+        rewardRule:
+          _type: 'rewardValue'
+          rewardValue: 70
+          rewardValueType: 'PERCENTAGE'
+        trxRule:
+          rewardLimits: [ ]
+          trxCount:
+            from: 1
+            fromIncluded: true
+            to: 2
+            toIncluded: false
+      refund:
+        timeParameter:
+          timeType: 'DAILY'
+  voucher_dinamico:
+    id: 'voucher_dinamico'
+    cashback_percentage: 30
+    budget_per_citizen: 40
+    fruition_start: '2023-03-13T00:00:00.000+01:00'
+    fruition_end: '2099-03-13T22:59:59.000Z'
+    creation_payloads:
+      general:
+        beneficiaryType: 'PF'
+        beneficiaryKnown: false
+        rankingEnabled: false
+        budget: 4000
+        beneficiaryBudgetFixed: 40
+        dynamicVoucherEnabled: true
+        authorizationExpirationMinutes: 12
+        startDate: 'today'
+        endDate: 'future'
+        descriptionMap:
+          it: 'Test - Generazione voucher dinamico'
+      beneficiary:
+        automatedCriteria: [ ]
+        selfDeclarationCriteria: [ ]
+      reward:
+        initiativeRewardType: 'DISCOUNT'
+        rewardRule:
+          _type: 'rewardValue'
+          rewardValue: 30
+          rewardValueType: 'PERCENTAGE'
+        trxRule: { }
+      refund:
+        timeParameter:
+          timeType: 'DAILY'
+  not_started:
+    id: 'NOT_STARTED'
+    cashback_percentage: 30.22
+    budget_per_citizen: 51.5
+    fruition_start: '2023-03-13T00:00:00.000+01:00'
+    fruition_end: '2099-03-13T22:59:59.000Z'
+    creation_payloads:
+      general:
+        beneficiaryType: 'PF'
+        beneficiaryKnown: false
+        rankingEnabled: false
+        budget: 99999999999999
+        beneficiaryBudget: 51.5
+        beneficiaryBudgetFixed: 5150
+        startDate: 'future'
+        endDate: 'future_tomorrow'
+        descriptionMap:
+          it: 'Test initiative - Not started'
+      beneficiary:
+        automatedCriteria: [ ]
+        selfDeclarationCriteria:
+          - _type: 'boolean'
+            description: '1'
+            subDescription: 'Sub description for the boolean criteria'
+            value: true
+            code: '1'
+      reward:
+        initiativeRewardType: 'REFUND'
+        rewardRule:
+          _type: 'rewardValue'
+          rewardValue: 30.22
+          rewardValueType: 'PERCENTAGE'
+        trxRule: { }
+      refund:
+        timeParameter:
+          timeType: 'DAILY'
+  budget_exhausted:
+    id: 'budget_exhausted'
+    cashback_percentage: 30
+    budget_per_citizen: 20
+    fruition_start: '2023-03-13T00:00:00.000+01:00'
+    fruition_end: '2099-03-13T22:59:59.000Z'
+    creation_payloads:
+      general:
+        beneficiaryType: 'PF'
+        beneficiaryKnown: false
+        rankingEnabled: false
+        budget: 21
+        beneficiaryBudget: 20
+        beneficiaryBudgetFixed: 20
+        startDate: 'today'
+        endDate: 'future'
+        descriptionMap:
+          it: 'Test initiative - Budget exhausted'
+      beneficiary:
+        automatedCriteria: [ ]
+        selfDeclarationCriteria:
+          - _type: 'boolean'
+            description: '1'
+            subDescription: 'Sub description for the boolean criteria'
+            value: true
+            code: '1'
+      reward:
+        initiativeRewardType: 'REFUND'
+        rewardRule:
+          _type: 'rewardValue'
+          rewardValue: 30.22
+          rewardValueType: 'PERCENTAGE'
+        trxRule: { }
+      refund:
+        timeParameter:
+          timeType: 'DAILY'
