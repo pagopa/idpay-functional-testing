@@ -1,0 +1,1 @@
+URL: https://uat.oneid.pagopa.it/login?response_type=CODE&scope=openid&client_id=vhtKIlmVWA9D6SsbbpUw0rJEtSB_0Y1aZxuQowNlT6E&state=61ec8866afc04af&nonce=dfa162d2e55c4f1&redirect_uri=https%3A%2F%2Fdev.selfcare.pagopa.it%2Fauth%2Flogin%2Fcallback
