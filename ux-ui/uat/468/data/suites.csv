@@ -1,0 +1,3 @@
+"DESCRIPTION","DURATION IN MS","NAME","PARENT SUITE","START TIME","STATUS","STOP TIME","SUB SUITE","SUITE","TEST CLASS","TEST METHOD"
+"","571","A logged in user opens the reserved area without logging in again","merchant_portal","2026-12-20","passed","2026-12-20","","","",""
+"","43000","A user logs in to the portal with SPID and lands on the reserved area","merchant_portal","2026-12-20","passed","2026-12-20","","","",""
