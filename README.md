@@ -3,6 +3,8 @@
 Functional tests of the PARI/IDPay platform. The repository has two independent test
 projects, each in its own folder with its own configuration, dependencies and README.
 
+**Docs and test reports (GitHub Pages): https://pagopa.github.io/idpay-functional-testing/**
+
 | | Backend BDD tests | UX/UI tests |
 |---|---|---|
 | Folder | [`be/`](be/README.md) | [`ux-ui/`](ux-ui/README.md) |
@@ -43,12 +45,12 @@ Details and credentials: [ux-ui/README.md](ux-ui/README.md).
 |---|---|---|
 | Pull request | `requirements.txt` check (no remote tests) | lint, type check, Cucumber dry-run (no remote tests) |
 | Merge queue (approved PR) | all | nothing |
-| Every morning at 6 (Europe/Rome) | all (uat) | all portals (uat) |
-| Every evening at 18 (Europe/Rome) | nothing | all portals (dev) |
+| Every morning at 6 (Europe/Rome) | all (uat) | all portals (uat), Monday to Friday |
+| Every evening at 18 (Europe/Rome) | nothing | all portals (dev), Monday to Friday |
 | Every evening at 19 (Europe/Rome) | all (dev) | nothing |
 | Manual: **Actions > test-run > Run workflow** | `test_type: be` or `all`, then the `BE:` options | `test_type: ux-ui` or `all`, then the `UX/UI:` options |
 
-The GitHub Pages site of the repository opens the docs site: from the home
+The [GitHub Pages site](https://pagopa.github.io/idpay-functional-testing/) opens the docs site: from the home
 page choose BDD tests or UX/UI tests; each section links its Allure reports, one for uat and one for
 dev (latest run; every run is under `<report>/<run number>/`).
 

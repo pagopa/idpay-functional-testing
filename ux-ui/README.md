@@ -23,7 +23,7 @@ put it in `conf/pari-feature-secrets.json` (ignored by git; shape in
 the secrets file no other configuration is needed.
 
 Each portal in `ui_targets` has its `base_url` and its `users`. The login uses the first user of the
-portal, or the one named by `UI_USER` (e.g. `invitalia_l2`). A user with `name` (merchant, producer)
+portal, or the one named by `UI_USER` (e.g. `invitalia_l2`). A user with `name`
 also chooses that institution on Selfcare. `user_portal` has no `base_url`: each initiative in
 `initiatives` has its own, and the run opens the first one, or the one of `UI_INITIATIVE`.
 
@@ -115,7 +115,7 @@ To record the steps of a new flow:
 | When                                          | What runs                                                                                      |
 | --------------------------------------------- | ---------------------------------------------------------------------------------------------- |
 | Pull request                                  | lint, type check and dry-run (`.github/workflows/checks.yaml`)                                 |
-| Every day (Europe/Rome)                       | all scenarios, all portals: at 6:00 in uat, at 18:00 in dev                                    |
+| Monday to Friday (Europe/Rome)                | all scenarios, all portals: at 6:00 in uat, at 18:00 in dev                                    |
 | Manual: **Actions > test-run > Run workflow** | `test_type: ux-ui` or `all`, `environment`, then the `UX/UI:` options (portal, tag expression) |
 
 The workflow `.github/workflows/test-run-ux-ui.yaml` reads URL and credentials from the Key Vault
