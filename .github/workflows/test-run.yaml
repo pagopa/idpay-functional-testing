@@ -12,14 +12,17 @@ on:
     branches: [main]
   # Each cron runs a different set of tests: the jobs below read the cron that fired
   # from github.event.schedule.
-  #   cron          tests          environment
-  #   '0 6 * * *'   BE + UX/UI     uat
-  #   '0 18 * * *'  UX/UI only     dev  (dev portals are up 8-19)
-  #   '0 19 * * *'  BE only        dev
+  #   cron            tests   environment
+  #   '0 6 * * *'     BE      uat  (every day)
+  #   '0 6 * * 1-5'   UX/UI   uat  (Monday to Friday)
+  #   '0 18 * * 1-5'  UX/UI   dev  (Monday to Friday: dev portals and login are up 8-19 on weekdays)
+  #   '0 19 * * *'    BE      dev  (every day)
   schedule:
     - cron: '0 6 * * *'
       timezone: 'Europe/Rome'
-    - cron: '0 18 * * *'
+    - cron: '0 6 * * 1-5'
+      timezone: 'Europe/Rome'
+    - cron: '0 18 * * 1-5'
       timezone: 'Europe/Rome'
     - cron: '0 19 * * *'
       timezone: 'Europe/Rome'
@@ -108,9 +111,9 @@ on:
 # pull_request: no tests (jobs are skipped); merge_group: all BE tests in uat;
 # schedule: see the table above; workflow_dispatch: what is chosen in "Run workflow".
 jobs:
-  # BE: every event except the 18:00 cron (UX/UI only); dev at 19:00, otherwise uat.
+  # BE: every event except the UX/UI crons; dev at 19:00, otherwise uat.
   run-bdd:
-    if: ${{ (github.event_name != 'workflow_dispatch' && github.event.schedule != '0 18 * * *') || inputs.test_type == 'be' || inputs.test_type == 'all' }}
+    if: ${{ (github.event_name != 'workflow_dispatch' && github.event.schedule != '0 6 * * 1-5' && github.event.schedule != '0 18 * * 1-5') || inputs.test_type == 'be' || inputs.test_type == 'all' }}
     uses: ./.github/workflows/test-run-bdd.yaml
     with:
       target_env: ${{ github.event_name == 'workflow_dispatch' && inputs.environment || github.event.schedule == '0 19 * * *' && 'dev' || 'uat' }}
@@ -119,15 +122,15 @@ jobs:
       reward_batch_cleanup: ${{ github.event_name != 'workflow_dispatch' || inputs.reward_batch_cleanup }}
     secrets: inherit
 
-  # UX/UI: 6:00 and 18:00 crons only (not 19:00, BE only); dev at 18:00, otherwise uat.
+  # UX/UI: the weekday crons only; dev at 18:00, otherwise uat.
   run-ux-ui:
-    if: ${{ (github.event_name == 'schedule' && github.event.schedule != '0 19 * * *') || (github.event_name == 'workflow_dispatch' && (inputs.test_type == 'ux-ui' || inputs.test_type == 'all')) }}
+    if: ${{ (github.event_name == 'schedule' && (github.event.schedule == '0 6 * * 1-5' || github.event.schedule == '0 18 * * 1-5')) || (github.event_name == 'workflow_dispatch' && (inputs.test_type == 'ux-ui' || inputs.test_type == 'all')) }}
     permissions:
       id-token: write
       contents: write
     uses: ./.github/workflows/test-run-ux-ui.yaml
     with:
-      target_env: ${{ github.event_name == 'workflow_dispatch' && inputs.environment || github.event.schedule == '0 18 * * *' && 'dev' || 'uat' }}
+      target_env: ${{ github.event_name == 'workflow_dispatch' && inputs.environment || github.event.schedule == '0 18 * * 1-5' && 'dev' || 'uat' }}
       ui_target: ${{ github.event_name == 'workflow_dispatch' && inputs.ui_target || 'all' }}
       tags: ${{ github.event_name == 'workflow_dispatch' && inputs.ux_ui_tags || '' }}
       ui_user: ${{ github.event_name == 'workflow_dispatch' && inputs.ux_ui_user || '' }}
