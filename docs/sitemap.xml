@@ -2,178 +2,178 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
          <loc>https://pagopa.github.io/idpay-functional-testing/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pagopa.github.io/idpay-functional-testing/bdd-tests/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pagopa.github.io/idpay-functional-testing/bdd-tests/bonus_decoder/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pagopa.github.io/idpay-functional-testing/bdd-tests/bonus_elettrodomestici/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pagopa.github.io/idpay-functional-testing/bdd-tests/common_bonus_features/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pagopa.github.io/idpay-functional-testing/bdd-tests/family/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pagopa.github.io/idpay-functional-testing/bdd-tests/merchant-payment-flow/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pagopa.github.io/idpay-functional-testing/bdd-tests/rdb/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pagopa.github.io/idpay-functional-testing/bdd-tests/reward-batch-counter-tests/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pagopa.github.io/idpay-functional-testing/bdd-tests/bonus_decoder/onboarding/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pagopa.github.io/idpay-functional-testing/bdd-tests/bonus_decoder/portale_enti/reward_batch_validation/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pagopa.github.io/idpay-functional-testing/bdd-tests/bonus_decoder/rdb/csv/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pagopa.github.io/idpay-functional-testing/bdd-tests/bonus_elettrodomestici/onboarding/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pagopa.github.io/idpay-functional-testing/bdd-tests/bonus_elettrodomestici/reward_batch_counters/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pagopa.github.io/idpay-functional-testing/bdd-tests/bonus_elettrodomestici/portale_enti/reward_batch_validation/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pagopa.github.io/idpay-functional-testing/bdd-tests/bonus_elettrodomestici/rdb/csv/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pagopa.github.io/idpay-functional-testing/bdd-tests/bonus_elettrodomestici/rdb/read_registry/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pagopa.github.io/idpay-functional-testing/bdd-tests/common_bonus_features/bar_code_payment/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pagopa.github.io/idpay-functional-testing/bdd-tests/common_bonus_features/dynamic_bar_code_voucher/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pagopa.github.io/idpay-functional-testing/bdd-tests/common_bonus_features/onboarding/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pagopa.github.io/idpay-functional-testing/bdd-tests/common_bonus_features/reward_batch/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pagopa.github.io/idpay-functional-testing/bdd-tests/common_bonus_features/wallet_balance/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pagopa.github.io/idpay-functional-testing/bdd-tests/common_bonus_features/family/cancellation/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pagopa.github.io/idpay-functional-testing/bdd-tests/common_bonus_features/family/onboarding/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pagopa.github.io/idpay-functional-testing/bdd-tests/common_bonus_features/family/refund/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pagopa.github.io/idpay-functional-testing/bdd-tests/common_bonus_features/family/transaction/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pagopa.github.io/idpay-functional-testing/bdd-tests/common_bonus_features/family/unsubscribe/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pagopa.github.io/idpay-functional-testing/bdd-tests/common_bonus_features/merchant_portal/initiative-onboarding/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pagopa.github.io/idpay-functional-testing/bdd-tests/common_bonus_features/merchant_portal/login/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pagopa.github.io/idpay-functional-testing/bdd-tests/common_bonus_features/portale_enti/export_transactions/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pagopa.github.io/idpay-functional-testing/bdd-tests/common_bonus_features/portale_enti/export_user/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pagopa.github.io/idpay-functional-testing/bdd-tests/common_bonus_features/portale_enti/reward_batch/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pagopa.github.io/idpay-functional-testing/bdd-tests/common_bonus_features/rdb/authorization/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pagopa.github.io/idpay-functional-testing/bdd-tests/common_bonus_features/rdb/csv/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pagopa.github.io/idpay-functional-testing/bdd-tests/common_bonus_features/rdb/email_service/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pagopa.github.io/idpay-functional-testing/bdd-tests/common_bonus_features/rdb/initiatives/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pagopa.github.io/idpay-functional-testing/bdd-tests/common_bonus_features/rdb/notification/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pagopa.github.io/idpay-functional-testing/bdd-tests/common_bonus_features/rdb/producer/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pagopa.github.io/idpay-functional-testing/bdd-tests/common_bonus_features/rdb/product_status/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pagopa.github.io/idpay-functional-testing/bdd-tests/common_bonus_features/rdb/read_registry/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pagopa.github.io/idpay-functional-testing/bdd-tests/common_bonus_features/rdb/terms_and_conditions/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pagopa.github.io/idpay-functional-testing/ux-ui-tests/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pagopa.github.io/idpay-functional-testing/ux-ui-tests/login/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pagopa.github.io/idpay-functional-testing/ux-ui-tests/login/login/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
 </urlset>
