@@ -1,1 +1,1 @@
-{"reportName":"UX/UI tests - dev #469","testRuns":[],"statistic":{"failed":2,"broken":0,"skipped":0,"passed":0,"unknown":0,"total":2},"time":{"start":1797787038818,"stop":1797787505277,"duration":466459,"minDuration":155474,"maxDuration":155476,"sumDuration":310950}}
+{"reportName":"UX/UI tests - dev #473","testRuns":[],"statistic":{"failed":0,"broken":0,"skipped":0,"passed":2,"unknown":0,"total":2},"time":{"start":1797872647427,"stop":1797872684641,"duration":37214,"minDuration":568,"maxDuration":36641,"sumDuration":37209}}

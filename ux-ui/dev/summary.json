@@ -1,1 +1,1 @@
-{"name":"UX/UI tests - dev #469","stats":{"failed":2,"broken":0,"skipped":0,"passed":0,"unknown":0,"total":2},"status":"failed","duration":466459,"createdAt":1797787505277,"plugin":"Allure2","meta":{"reportId":"2647ed85-0f92-48ff-b6d3-95d8b245db83","singleFile":false}}
+{"name":"UX/UI tests - dev #473","stats":{"failed":0,"broken":0,"skipped":0,"passed":2,"unknown":0,"total":2},"status":"passed","duration":37214,"createdAt":1797872684641,"plugin":"Allure2","meta":{"reportId":"a4908e1b-f13f-4904-bfdd-15f6d2087843","singleFile":false}}
