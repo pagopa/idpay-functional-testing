@@ -13,7 +13,7 @@ Feature: Merchant onboards an initiative
   Scenario: Eligible merchant onboards successfully
     Given merchant A login through Self-Care
     And merchant A is not onboarded on the initiative
-    And merchant A has ATECO code 47.11.10
+    And merchant A has an eligible ATECO code
     When merchant A tries to onboard the initiative
     Then the onboarding attempt of merchant A is successfull
 
@@ -26,7 +26,7 @@ Feature: Merchant onboards an initiative
 
   Scenario: Eligible merchant already onboarded fails to onboard
     Given merchant A login through Self-Care
-    And merchant A has ATECO code 47.11.10
+    And merchant A has an eligible ATECO code
     And merchant A has onboarded the initiative
     When merchant A tries to onboard the initiative
     Then the onboarding attempt of merchant A fails because already onboarded

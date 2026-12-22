@@ -47,9 +47,6 @@ def build_bonus_elettrodomestici_self_declaration_list_payload(multi_consent_ise
             'code': '1'
         }]
 
-def build_bonus_decoder_self_declaration_list_payload():
-    return []
-
 def build_budget_exhausted_self_declaration_list_payload(self_declaration_accepted=True):
     return [{
             '_type': 'boolean',
@@ -76,7 +73,9 @@ def build_self_declaration_list_payload_by_initiative(
                 self_declaration_accepted=self_declaration_accepted,
             )
         case 'bonus_decoder':
-            return build_bonus_decoder_self_declaration_list_payload()
+            return build_boolean_self_declaration_list_payload(
+                self_declaration_accepted=self_declaration_accepted
+            )
         case 'budget_exhausted':
             return build_budget_exhausted_self_declaration_list_payload(
                 self_declaration_accepted=self_declaration_accepted

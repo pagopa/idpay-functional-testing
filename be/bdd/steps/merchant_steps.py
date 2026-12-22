@@ -104,6 +104,13 @@ def step_merchant_has_ateco_code(context, merchant_name, ateco):
     mock_merchant_ateco(context.merchants [merchant_name]['fiscalCode'], ateco=ateco)
 
 
+@given('merchant {merchant_name} has an eligible ATECO code')
+def step_merchant_has_eligible_ateco_code(context, merchant_name):
+    # Each Bonus admits different ATECO codes (conf/initiatives.json).
+    step_merchant_has_ateco_code(context, merchant_name,
+                                 ateco=context.initiative_config['merchant_eligible_ateco'])
+
+
 @given("merchant {merchant_name} is not onboarded on the initiative")
 @given("merchant {merchant_name} isn't onboarded on {initiative_name}")
 def step_merchant_is_not_onboarded(context, merchant_name, initiative_name=None):

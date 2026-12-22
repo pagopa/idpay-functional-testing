@@ -188,11 +188,11 @@ initiatives:
       beneficiary:
         automatedCriteria: [ ]
         selfDeclarationCriteria:
-          - _type: 'INFORMATIVE'
-            code: 'ADE'
-            description: 'Canone TV'
-            organization: 'Agenzia delle Entrate'
-            value: 'Descrizione estesa del requisito informativo'
+          - _type: 'boolean'
+            code: '1'
+            description: 'Canone TV Test'
+            subDescription: 'Sub description for the boolean criteria'
+            value: true
           - _type: 'INFORMATIVE'
             code: 'ANPR'
             description: 'Famiglia anagrafica Test'
