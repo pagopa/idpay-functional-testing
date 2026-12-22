@@ -188,11 +188,11 @@ initiatives:
       beneficiary:
         automatedCriteria: [ ]
         selfDeclarationCriteria:
-          - _type: 'INFORMATIVE'
-            code: 'ADE'
-            description: 'Canone TV'
-            organization: 'Agenzia delle Entrate'
-            value: 'Descrizione estesa del requisito informativo'
+          - _type: 'boolean'
+            code: '1'
+            description: 'di essere in regola con il pagamento del canone di abbonamento alla televisione per uso privato'
+            subDescription: "ai sensi dell'art. 47 del D.P.R. 28 dicembre 2000, n. 445"
+            value: true
           - _type: 'INFORMATIVE'
             code: 'ANPR'
             description: 'Famiglia anagrafica Test'
