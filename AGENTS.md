@@ -1,9 +1,9 @@
-# Copilot Instructions
+# PARI functional testing instructions
 
 This repository has two test projects, each with its own README for setup and commands:
 
-- `be/`: Python 3.14.6 behave integration tests of the PARI/IDPay backend. Copilot instructions
-  for these tests are in `../be/copilot-bdd-instructions.md` (applied to `be/**`).
+- `be/`: Python 3.14.6 behave integration tests of the PARI/IDPay backend. Agent instructions
+  for these tests are in `be/AGENTS.md`.
 - `ux-ui/`: Cucumber (Gherkin) tests of the portals, with TypeScript steps and Playwright as the
   browser library. See `ux-ui/README.md`.
 

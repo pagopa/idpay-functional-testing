@@ -1,12 +1,8 @@
----
-applyTo: "be/**"
----
-
-# Copilot Instructions: backend BDD tests (``)
+# Agent instructions: backend BDD tests (`be`)
 
 ## Project and test execution
 
-The `` folder is a Python 3.14.6 integration-test suite for the PARI/IDPay platform.
+The `be` folder is a Python 3.14.6 integration-test suite for the PARI/IDPay platform.
 Paths below are relative to `be/` and commands run from `be/`, unless they start with `../`.
 The maintained BDD suites are `bdd/features/common_bonus_features`,
 `bdd/features/bonus_elettrodomestici` and `bdd/features/bonus_decoder`, with reusable
