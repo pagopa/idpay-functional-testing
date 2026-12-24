@@ -1,1 +1,1 @@
-{"reportName":"BDD Report #487 (dev)","testRuns":[],"statistic":{"failed":47,"broken":0,"skipped":0,"passed":248,"unknown":0,"total":295},"time":{"start":1798049087695,"stop":1798050582752,"duration":1495057,"minDuration":251,"maxDuration":200042,"sumDuration":2721819}}
+{"reportName":"BDD Report #492 (dev)","testRuns":[],"statistic":{"failed":44,"broken":0,"skipped":0,"passed":251,"unknown":0,"total":295},"time":{"start":1798135448677,"stop":1798137202360,"duration":1753683,"minDuration":239,"maxDuration":230257,"sumDuration":3063773}}
