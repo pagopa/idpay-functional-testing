@@ -17,6 +17,23 @@ def post_create_extended_payment_bar_code(initiative_id: str, user_id: str, vouc
     )
 
 
+def get_retrieve_payment_bar_code(initiative_id: str, user_id: str, api_version: str | None = None,
+                                  mode: str | None = None):
+    """Retrieve the active barcode of a user for an initiative."""
+    payment = settings.IDPAY.endpoints.payment
+    headers = {'x-user-id': user_id}
+    if api_version is not None:
+        headers['X-API-Version'] = api_version
+    params = {'mode': mode} if mode is not None else None
+    return requests.get(
+        f'{secrets.base_path.IDPAY.internal.rstrip("/")}{payment.internal_path}'
+        f'{payment.path}/initiatives/{initiative_id}{payment.bar_code.path}',
+        headers=headers,
+        params=params,
+        timeout=settings.default_timeout,
+    )
+
+
 def patch_transaction_end_date(
         transaction_id: str,
         initiative_id: str,

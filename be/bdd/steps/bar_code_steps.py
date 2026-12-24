@@ -16,6 +16,7 @@ from api.idpay import put_capture_bar_code_merchant
 from api.idpay import put_invoice_bar_code_as_merchant
 from api.idpay import wallet
 from api.keycloak import get_client_credentials_token
+from api.payment import get_retrieve_payment_bar_code
 from api.payment import patch_transaction_end_date
 from api.payment import post_create_extended_payment_bar_code
 from api.payment import post_update_expired_transactions_status
@@ -28,6 +29,9 @@ from util.utility import retry_bar_code_transaction_cancellation
 from util.utility import retry_wallet
 
 wallet_statuses = settings.IDPAY.endpoints.wallet.statuses
+# A long-lived (extended) barcode keeps its authorizable validity for at least one day;
+# standard barcodes expire in minutes.
+LONG_LIVED_BARCODE_MIN_EXPIRATION_SECONDS = 24 * 60 * 60
 INVOICE_CONTENT = b'%PDF-1.4\n1 0 obj\n<<>>\nendobj\ntrailer\n<<>>\n%%EOF\n'
 INVOICE_DOC_NUMBER = 'INV-0001'
 REVERSAL_CONTENT = b'%PDF-1.4\n1 0 obj\n<<>>\nendobj\ntrailer\n<<>>\n%%EOF\n'
@@ -101,6 +105,96 @@ def record_created_bar_code(context, citizen_name, trx_name, response, user_id=N
     transaction['userId'] = user_id if user_id is not None else tokenize_fc(fiscal_code=citizen_fc)
     context.transactions[trx_name] = transaction
     context.associated_citizen[trx_name] = citizen_fc
+    return transaction
+
+
+def retrieve_active_bar_code(context, citizen_name, tries=5, delay=2):
+    """Poll the Payment retrieve endpoint until the citizen has an active barcode."""
+    user_id = tokenize_fc(fiscal_code=context.citizens_fc[citizen_name])
+    response = None
+    for attempt in range(tries):
+        if attempt:
+            time.sleep(delay)
+        response = get_retrieve_payment_bar_code(
+            initiative_id=context.initiative_id,
+            user_id=user_id,
+        )
+        if response.status_code == 200:
+            break
+    assert response is not None and response.status_code == 200, (
+        f'Barcode retrieval failed: {response.status_code} {response.text}'
+    )
+    transaction = response.json()
+    transaction['userId'] = user_id
+    return transaction
+
+
+@when('the citizen {citizen_name} retrieves the active Bar Code transaction {trx_name}')
+@given('the citizen {citizen_name} retrieves the active Bar Code transaction {trx_name}')
+def step_citizen_retrieve_active_bar_code(context, citizen_name, trx_name):
+    transaction = retrieve_active_bar_code(context, citizen_name)
+    context.transactions[trx_name] = transaction
+    context.associated_citizen[trx_name] = context.citizens_fc[citizen_name]
+    return transaction
+
+
+@then('the Bar Code transaction {trx_name} is an automatically created long-lived barcode')
+def step_check_auto_created_long_lived_bar_code(context, trx_name):
+    # Wallet initializes the beneficiary budget and issues the extended barcode while
+    # creating the wallet after ONBOARDING_OK, with the grant as voucher amount.
+    transaction = context.transactions[trx_name]
+    assert transaction['status'] == 'CREATED', (
+        f'Expected the automatically created barcode to be CREATED, '
+        f'got {transaction["status"]}'
+    )
+    assert transaction['voucherAmountCents'] is not None and transaction['voucherAmountCents'] > 0, (
+        f'Expected the automatically created barcode to carry the grant amount, got {transaction}'
+    )
+    assert transaction['trxExpirationSeconds'] >= LONG_LIVED_BARCODE_MIN_EXPIRATION_SECONDS, (
+        f'Expected a long-lived barcode validity of at least '
+        f'{LONG_LIVED_BARCODE_MIN_EXPIRATION_SECONDS} seconds, got {transaction}'
+    )
+    token_io = get_io_token(context.associated_citizen[trx_name])
+    wallet_response = wallet(context.initiative_id, token_io)
+    assert wallet_response.status_code == 200, (
+        f'Wallet retrieval failed: {wallet_response.status_code} {wallet_response.text}'
+    )
+    assert transaction['voucherAmountCents'] == wallet_response.json()['amountCents'], (
+        f'Expected the automatically created barcode amount to match the wallet grant, '
+        f'got {transaction} against wallet {wallet_response.json()}'
+    )
+
+
+@then('the citizen {citizen_name} has a replacement long-lived Bar Code transaction {trx_name} reusing the trxCode of {original_trx_name}')
+def step_check_replacement_long_lived_bar_code(context, citizen_name, trx_name, original_trx_name):
+    # Cancelling an authorized, unexpired extended barcode commits a replacement with the
+    # same barcode code, issue date, voucher cap and expiry, under a new transaction ID.
+    original = context.transactions[original_trx_name]
+    transaction = retrieve_active_bar_code(context, citizen_name)
+    assert transaction['status'] == 'CREATED', (
+        f'Expected the replacement barcode to be CREATED, got {transaction["status"]}'
+    )
+    assert transaction['trxCode'] == original['trxCode'], (
+        f'Expected the replacement to reuse trxCode {original["trxCode"]}, '
+        f'got {transaction["trxCode"]}'
+    )
+    assert transaction['id'] != original['id'], (
+        'Expected the replacement to be a new transaction, got the same transaction ID'
+    )
+    assert transaction['trxDate'] == original['trxDate'], (
+        f'Expected the replacement to preserve the issue date {original["trxDate"]}, '
+        f'got {transaction["trxDate"]}'
+    )
+    assert transaction['voucherAmountCents'] == original['voucherAmountCents'], (
+        f'Expected the replacement to preserve voucher amount {original["voucherAmountCents"]}, '
+        f'got {transaction["voucherAmountCents"]}'
+    )
+    assert transaction['trxEndDate'] == original['trxEndDate'], (
+        f'Expected the replacement to preserve expiry {original["trxEndDate"]}, '
+        f'got {transaction["trxEndDate"]}'
+    )
+    context.transactions[trx_name] = transaction
+    context.associated_citizen[trx_name] = context.citizens_fc[citizen_name]
     return transaction
 
 
@@ -445,3 +539,15 @@ def step_point_of_sale_cancellation_is_rejected_for_captured_transaction(context
         f'got {response.status_code} {response.text}'
     )
     assert response.json()['code'] == 'PAYMENT_DELETE_NOT_ALLOWED_FOR_TRX_STATUS'
+
+
+@then('the point of sale cancellation of transaction {trx_name} is rejected with HTTP {status_code:d} and error {error_code}')
+def step_check_cancellation_rejected(context, trx_name, status_code, error_code):
+    response = context.latest_cancellation_response
+    assert response.status_code == status_code, (
+        f'Expected POS barcode cancellation of {trx_name} HTTP {status_code}, '
+        f'got {response.status_code} {response.text}'
+    )
+    assert response.json()['code'] == error_code, (
+        f'Expected cancellation error {error_code} for {trx_name}, got {response.text}'
+    )
